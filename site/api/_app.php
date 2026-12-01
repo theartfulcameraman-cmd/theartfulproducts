@@ -124,6 +124,11 @@ function migrate(PDO $p): void {
     description TEXT, personal INT DEFAULT 0, active INT DEFAULT 1
   )$tail");
   try { $p->exec("ALTER TABLE custom_products ADD COLUMN sku VARCHAR(40) DEFAULT ''"); } catch (PDOException $e) {}
+  // photos attached to an order (files live in photo_dir(), outside the website folder)
+  $p->exec("CREATE TABLE IF NOT EXISTS order_photos (
+    id $id, order_id INT, created_at VARCHAR(20), file VARCHAR(80), mime VARCHAR(30), caption VARCHAR(200) DEFAULT ''
+  )$tail");
+  try { $p->exec('CREATE INDEX idx_photos_order ON order_photos (order_id)'); } catch (PDOException $e) {}
   // indexes (ignore "already exists")
   foreach (['CREATE INDEX idx_orders_rzp ON orders (rzp_order_id)', 'CREATE INDEX idx_events_order ON order_events (order_id)'] as $sql) {
     try { $p->exec($sql); } catch (PDOException $e) {}
@@ -143,6 +148,61 @@ function order_items(array $o): array {
   $items = json_decode($o['items'] ?: '[]', true) ?: [];
   foreach ($items as &$l) if (empty($l['sku'])) $l['sku'] = line_sku($l);   // orders saved before SKUs existed
   return $items;
+}
+
+/* ---------------- order photos ----------------
+   Stored outside the website folder (next to artful-config.php) so they are never public and
+   never touched by a deploy. Shown only through admin/photo.php, which needs the admin login. */
+const PHOTO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+const PHOTO_MAX_BYTES = 15 * 1024 * 1024;
+
+function photo_dir(): string {
+  $d = rtrim((string)(cfg('uploads_dir') ?: dirname(__DIR__, 2) . '/artful-uploads'), '/\\') . '/orders';
+  if (!is_dir($d) && !@mkdir($d, 0750, true)) throw new RuntimeException('Could not create the photo folder on the server');
+  return $d;
+}
+function order_photos(int $orderId): array {
+  $s = db()->prepare('SELECT * FROM order_photos WHERE order_id = ? ORDER BY id'); $s->execute([$orderId]);
+  return $s->fetchAll();
+}
+function order_photo(int $photoId): ?array {
+  $s = db()->prepare('SELECT * FROM order_photos WHERE id = ?'); $s->execute([$photoId]);
+  return $s->fetch() ?: null;
+}
+function photo_counts(array $orderIds): array {
+  if (!$orderIds) return [];
+  $ids = implode(',', array_map('intval', $orderIds)); $out = [];
+  foreach (db()->query("SELECT order_id, COUNT(*) n FROM order_photos WHERE order_id IN ($ids) GROUP BY order_id") as $r) $out[(int)$r['order_id']] = (int)$r['n'];
+  return $out;
+}
+/* Save the photos from an <input type=file name="photos[]" multiple>. Returns [saved count, list of problems]. */
+function save_order_photos(int $orderId, array $files, string $caption = ''): array {
+  $saved = 0; $errors = [];
+  $names = (array)($files['name'] ?? []);
+  foreach ($names as $i => $name) {
+    $err = (int)($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+    if ($err === UPLOAD_ERR_NO_FILE) continue;
+    $label = $name !== '' ? $name : 'photo ' . ($i + 1);
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) { $errors[] = "$label is too large for the server"; continue; }
+    if ($err !== UPLOAD_ERR_OK) { $errors[] = "$label didn't upload (error $err)"; continue; }
+    $tmp = (string)$files['tmp_name'][$i];
+    if (!is_uploaded_file($tmp) && !is_file($tmp)) { $errors[] = "$label didn't upload"; continue; }
+    if (filesize($tmp) > PHOTO_MAX_BYTES) { $errors[] = "$label is over 15 MB"; continue; }
+    $info = @getimagesize($tmp);
+    $mime = $info['mime'] ?? '';
+    if (!isset(PHOTO_TYPES[$mime])) { $errors[] = "$label isn't a JPG, PNG, WebP or GIF photo"; continue; }
+    $file = $orderId . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '.' . PHOTO_TYPES[$mime];
+    if (!@move_uploaded_file($tmp, photo_dir() . '/' . $file) && !@rename($tmp, photo_dir() . '/' . $file)) { $errors[] = "$label couldn't be saved on the server"; continue; }
+    db()->prepare('INSERT INTO order_photos (order_id, created_at, file, mime, caption) VALUES (?,?,?,?,?)')
+      ->execute([$orderId, now(), $file, $mime, clip($caption, 200)]);
+    $saved++;
+  }
+  if ($saved) add_event($orderId, 'photo', $saved . ' photo' . ($saved > 1 ? 's' : '') . ' added' . ($caption !== '' ? ': ' . clip($caption, 200) : ''));
+  return [$saved, $errors];
+}
+function delete_order_photo(array $ph): void {
+  @unlink(photo_dir() . '/' . basename($ph['file']));
+  db()->prepare('DELETE FROM order_photos WHERE id = ?')->execute([(int)$ph['id']]);
 }
 
 /* SKU for an order line, worked out from what it is (website / custom / one-off) */

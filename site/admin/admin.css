@@ -69,6 +69,14 @@ label.chk input { width: 18px; height: 18px; accent-color: var(--ink); }
 .sku { font: 700 .74rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .02em; background: #f1efea; color: #2b2a28; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
 .skugrid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .skugrid h3 { font-size: .95rem; margin: 0 0 8px; } .skugrid p { margin: 0 0 10px; }
 @media (max-width: 700px) { .skugrid { grid-template-columns: 1fr; } }
+.photos { margin-bottom: 20px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.pgrid figure { margin: 0; } .pgrid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; background: #f1efea; }
+.pgrid figcaption { font-size: .82rem; margin-top: 6px; } .pacts { display: flex; gap: 12px; margin-top: 2px; } .pacts form { margin: 0; }
+.pacts a, .pacts .link { font-size: .78rem; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.pform { grid-template-columns: 1fr 1fr; align-items: end; }
+.ppreview { display: flex; flex-wrap: wrap; gap: 8px; } .ppreview:empty { display: none; } .ppreview img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+@media (max-width: 700px) { .pform { grid-template-columns: 1fr; } }
 .b-pay-advance { background: #fff1dc; color: #8a4b00; }
 .b-pay-unpaid { background: #fdecea; color: #8a2017; }
 .b-pay-failed, .b-pay-refunded { background: #fdecea; color: #8a2017; }

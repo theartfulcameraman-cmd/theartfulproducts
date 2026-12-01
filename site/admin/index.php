@@ -27,6 +27,7 @@ $page = max(1, (int)($_GET['p'] ?? 1)); $per = 50;
 $total = db()->prepare("SELECT COUNT(*) FROM orders WHERE $where"); $total->execute($args); $count = (int)$total->fetchColumn();
 $s = db()->prepare("SELECT * FROM orders WHERE $where ORDER BY created_at DESC, id DESC LIMIT $per OFFSET " . (($page - 1) * $per));
 $s->execute($args); $orders = $s->fetchAll();
+$nPhotos = photo_counts(array_column($orders, 'id'));
 
 /* view counts + headline numbers */
 $counts = [];
@@ -75,7 +76,7 @@ page_start('Orders', 'index.php');
     $summary = implode(', ', array_map(fn($l) => $l['name'] . ($l['qty'] > 1 ? ' ×' . $l['qty'] : ''), $items));
   ?>
   <a class="tr" href="order.php?id=<?= (int)$o['id'] ?>">
-    <span><b><?= e($o['order_no']) ?></b><small><?= e(date('d M, g:ia', strtotime($o['created_at']))) ?><?= $o['source'] === 'manual' ? ' · manual' : '' ?></small></span>
+    <span><b><?= e($o['order_no']) ?></b><small><?= e(date('d M, g:ia', strtotime($o['created_at']))) ?><?= $o['source'] === 'manual' ? ' · manual' : '' ?><?= !empty($nPhotos[(int)$o['id']]) ? ' · 📷 ' . $nPhotos[(int)$o['id']] : '' ?></small></span>
     <span><b><?= e($o['name']) ?></b><small><?= e(implode(' · ', array_filter([$o['city'], $o['phone']]))) ?></small></span>
     <span class="items"><?= e($summary) ?></span>
     <span class="num"><?= inr($o['total']) ?></span>

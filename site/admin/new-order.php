@@ -75,6 +75,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $stage = isset(STAGES[$_POST['stage'] ?? '']) ? $_POST['stage'] : 'new';
     if ($stage === 'new' && in_array($pay, ['paid', 'advance', 'cod'], true) && array_filter($lines, fn($l) => $l['personal'])) $stage = 'awaiting_route';
     if ($stage !== 'new') order_update($oid, ['stage' => $stage]);
+    if (!empty($_FILES['photos'])) {
+      try { [, $perr] = save_order_photos($oid, $_FILES['photos']); } catch (RuntimeException $e) { $perr = [$e->getMessage()]; }
+      if ($perr) add_event($oid, 'photo', 'Some photos were not saved: ' . implode('; ', $perr));
+    }
     if (!empty($_POST['source_label'])) add_event($oid, 'created', 'Order from: ' . clip($_POST['source_label'], 80));
     if ($pay === 'paid') add_event($oid, 'paid', 'Marked paid by hand' . ($method ? " · $method" : ''));
     if (!empty($_POST['send_email']) && $c['email']) {
@@ -104,7 +108,7 @@ page_start('New order', 'new-order.php');
 <p class="muted">For expo-stall, WhatsApp, phone, corporate or any custom order. Items can be website products, your
   <a href="products.php">custom products</a> (never shown on the website), or a one-off item. Prices can be changed per order.</p>
 <?php if ($error): ?><p class="warn"><?= e($error) ?></p><?php endif; ?>
-<form method="post" class="card form" id="nf">
+<form method="post" class="card form" id="nf" enctype="multipart/form-data">
   <?= csrf_field() ?>
   <h2 class="full">Items</h2>
   <div class="full items-head"><span>Product</span><span>Qty</span><span>Price each (₹)</span><span>Colour</span><span>Event / name / details</span></div>
@@ -144,10 +148,13 @@ page_start('New order', 'new-order.php');
   <label>Discount (₹)<input name="disc" type="number" min="0" value="0"></label>
   <label>Starting stage<select name="stage"><?php foreach (STAGES as $k => $label): ?><option value="<?= $k ?>"><?= $label ?></option><?php endforeach; ?></select></label>
   <label class="full">Note<textarea name="note" rows="2"></textarea></label>
+  <label class="full">Photos <small class="muted">(optional: the piece, a reference, a payment screenshot…)</small><input type="file" name="photos[]" accept="image/*" multiple data-photos></label>
+  <div class="ppreview full" data-photo-preview></div>
   <label class="full chk"><input type="checkbox" name="send_email" value="1"> Email the customer an order confirmation</label>
   <label class="full chk"><input type="checkbox" name="marketing" value="1"> Customer agreed to receive new products &amp; offers (WhatsApp / email)</label>
   <button class="btn primary">Add order</button>
 </form>
+<script src="photos.js?v=1"></script>
 <script>
 /* past order: once a date before today is picked, suggest Delivered and don't email the customer (both can be changed back) */
 (() => {

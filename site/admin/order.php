@@ -68,11 +68,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     add_event($id, 'update', $arch ? 'Archived' : 'Restored from archive');
     flash($o['order_no'] . ($arch ? ' archived. It no longer appears in your lists or totals; find it under Archived.' : ' restored.'));
     if ($arch) { header('Location: index.php'); exit; }
+  } elseif ($action === 'photos') {
+    $files = $_FILES['photos'] ?? null;
+    if (!$files) flash('No photo received. If it was very large, try again (the page shrinks photos before uploading).');
+    else {
+      try { [$n, $errs] = save_order_photos($id, $files, (string)($_POST['caption'] ?? '')); }
+      catch (RuntimeException $e) { $n = 0; $errs = [$e->getMessage()]; }
+      flash(($n ? $n . ' photo' . ($n > 1 ? 's' : '') . ' added. ' : ($errs ? '' : 'Pick a photo first. ')) . implode('. ', $errs));
+    }
+    header('Location: order.php?id=' . $id . '#photos'); exit;
+  } elseif ($action === 'photo_delete') {
+    $ph = order_photo((int)($_POST['photo_id'] ?? 0));
+    if ($ph && (int)$ph['order_id'] === $id) { delete_order_photo($ph); add_event($id, 'photo', 'Photo removed'); flash('Photo removed.'); }
+    header('Location: order.php?id=' . $id . '#photos'); exit;
   } elseif ($action === 'delete') {
     // permanent: only allowed for archived orders, and the order number must be typed to confirm
     if (!(int)$o['archived']) { flash('Archive the order first; only archived orders can be deleted.'); }
     elseif (strtoupper(trim((string)($_POST['confirm'] ?? ''))) !== strtoupper($o['order_no'])) { flash('Type the order number exactly to delete it.'); }
     else {
+      foreach (order_photos($id) as $ph) delete_order_photo($ph);
       db()->prepare('DELETE FROM order_events WHERE order_id = ?')->execute([$id]);
       db()->prepare('DELETE FROM orders WHERE id = ?')->execute([$id]);
       flash($o['order_no'] . ' deleted permanently.');
@@ -103,6 +117,30 @@ page_start($o['order_no']);
   <div class="ohead-b"><?= (int)$o['archived'] ? '<span class="b">Archived</span>' : '' ?> <?= badge('pay', $o['payment_status']) ?><?= $o['payment_status'] === 'advance' ? ' <span class="b b-pay-advance">' . inr($o['advance_paid']) . ' paid · ' . inr(max(0, $o['total'] - $o['advance_paid'])) . ' due</span>' : '' ?> <?= badge('stage', $o['stage']) ?> <b class="big"><?= inr($o['total']) ?></b></div>
 </div>
 <?php if ((int)$o['archived']): ?><p class="warn" style="margin-bottom:16px">This order is archived: it's hidden from your lists, totals and the Customers page.</p><?php endif; ?>
+
+<?php $photos = order_photos($id); ?>
+<section class="card photos" id="photos">
+  <h2>Photos <span class="muted">(<?= count($photos) ?>)</span></h2>
+  <?php if ($photos): ?>
+    <div class="pgrid">
+      <?php foreach ($photos as $ph): ?>
+        <figure>
+          <a href="photo.php?id=<?= (int)$ph['id'] ?>" target="_blank" rel="noopener"><img src="photo.php?id=<?= (int)$ph['id'] ?>" alt="<?= e($ph['caption'] ?: 'Order photo') ?>" loading="lazy"></a>
+          <figcaption><?= $ph['caption'] !== '' ? e($ph['caption']) . '<br>' : '' ?><small class="muted"><?= e(date('d M, g:ia', strtotime($ph['created_at']))) ?></small>
+            <span class="pacts"><a href="photo.php?id=<?= (int)$ph['id'] ?>&amp;download=1">Download</a>
+            <form method="post" onsubmit="return confirm('Remove this photo?')"><?= csrf_field() ?><input type="hidden" name="action" value="photo_delete"><input type="hidden" name="photo_id" value="<?= (int)$ph['id'] ?>"><button class="link">Remove</button></form></span></figcaption>
+        </figure>
+      <?php endforeach; ?>
+    </div>
+  <?php else: ?><p class="muted">No photos yet. Add the finished piece, the packed box, the customer's reference or a payment screenshot.</p><?php endif; ?>
+  <form method="post" enctype="multipart/form-data" class="form pform">
+    <?= csrf_field() ?><input type="hidden" name="action" value="photos">
+    <label>Add photos <small class="muted">(you can pick several; on a phone you can take one)</small><input type="file" name="photos[]" accept="image/*" multiple data-photos required></label>
+    <label>Caption <small class="muted">(optional)</small><input name="caption" maxlength="200" placeholder="e.g. Final print, before packing"></label>
+    <div class="ppreview full" data-photo-preview></div>
+    <button class="btn primary">Upload</button>
+  </form>
+</section>
 
 <div class="grid2">
   <section class="card">
@@ -198,6 +236,7 @@ page_start($o['order_no']);
     </form>
   <?php endif; ?>
 </section>
+<script src="photos.js?v=1"></script>
 <script>
 /* show the advance-amount box only when "Advance paid" is picked */
 document.querySelectorAll('select[name="payment_status"]').forEach(sel => {

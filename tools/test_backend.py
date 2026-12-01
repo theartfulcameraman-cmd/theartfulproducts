@@ -140,6 +140,38 @@ check("advance without an amount is refused", "enter the advance amount" in b)
 s, b, _ = req(f"/admin/order.php?id={hid}"); check("order page shows the item SKU", "TAP-FRM-TER-CHR" in b)
 s, b, _ = req("/admin/new-order.php"); check("+ New order lists products by SKU", "TAP-MAG-TRL · 3D Trail Fridge Magnet" in b and "TAP-ONEOFF" in b)
 s, b, _ = req("/admin/export.php?view=all"); check("CSV export has SKUs", "SKUs" in b and "TAP-FRM-TER-CHR x1" in b)
+
+print("\n9. Order photos (private, admin only)")
+import io, uuid
+from PIL import Image
+def jpeg(w=40, h=30, colour="orange"):
+    buf = io.BytesIO(); Image.new("RGB", (w, h), colour).save(buf, "JPEG"); return buf.getvalue()
+def multipart(fields, files):
+    bnd = uuid.uuid4().hex; out = b""
+    for k, v in fields.items(): out += f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for k, name, data, ctype in files: out += f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {ctype}\r\n\r\n'.encode() + data + b"\r\n"
+    return out + f"--{bnd}--\r\n".encode(), {"Content-Type": "multipart/form-data; boundary=" + bnd}
+s, b, _ = req(f"/admin/order.php?id={hid}"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
+check("order page has a Photos section", 'id="photos"' in b and "No photos yet" in b)
+body, hd = multipart({"csrf": token, "action": "photos", "caption": "Final print"},
+                     [("photos[]", "a.jpg", jpeg(), "image/jpeg"), ("photos[]", "b.jpg", jpeg(colour="black"), "image/jpeg"), ("photos[]", "evil.php", b"<?php echo 1;", "image/jpeg")])
+s, b, _ = req(f"/admin/order.php?id={hid}", raw=body, headers=hd)
+check("two photos uploaded, the fake one refused", "2 photos added" in b and "evil.php isn" in b and "a JPG" in b, b[:400])
+check("caption shown", "Final print" in b)
+pids = re.findall(r'photo\.php\?id=(\d+)"', b)
+check("photos shown on the order page", len(set(pids)) == 2)
+s, img, _ = req(f"/admin/photo.php?id={pids[0]}"); check("photo served to the admin", s == 200 and len(img) > 100)
+s, b, _ = req("/admin/index.php?view=all"); check("orders list shows the photo count", "📷 2" in b)
+files_dir = ROOT / "artful-uploads/orders"
+check("photos stored outside the website folder", files_dir.exists() and len(list(files_dir.glob(f"{hid}-*"))) == 2)
+token = re.search(r'name="csrf" value="([^"]+)"', req(f"/admin/order.php?id={hid}")[1]).group(1)
+s, b, _ = req(f"/admin/order.php?id={hid}", form={"csrf": token, "action": "photo_delete", "photo_id": pids[0]})
+check("photo removed", "Photo removed" in b and len(list(files_dir.glob(f"{hid}-*"))) == 1)
+s, b, _ = req("/admin/new-order.php"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
+body, hd = multipart({"csrf": token, "item[0][id]": "trail-magnet", "item[0][qty]": "1", "name": "Photo Buyer", "payment_status": "paid", "method": "UPI", "ship": "0", "order_date": ""},
+                     [("photos[]", "ref.jpg", jpeg(), "image/jpeg")])
+s, b, _ = req("/admin/new-order.php", raw=body, headers=hd)
+check("+ New order saves a photo with the order", "Photo Buyer" in b and "1 photo added" in b, b[:300])
 # past orders recorded afterwards
 s, b, _ = req("/admin/new-order.php"); check("+ New order has an order date, today by default", 'name="order_date" type="date"' in b)
 token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
