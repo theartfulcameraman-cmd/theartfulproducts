@@ -207,6 +207,8 @@ page_start($o['order_no']);
     <div class="actions" style="margin-top:14px">
       <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="resend"><button class="btn ghost sm" <?= $o['email'] ? '' : 'disabled' ?>>Re-send confirmation email</button></form>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="shipped_email"><button class="btn ghost sm" <?= $o['email'] ? '' : 'disabled' ?>>Send shipping email</button></form>
+      <a class="btn ghost sm" href="emails.php?type=confirmation&amp;order=<?= $id ?>">Preview confirmation email</a>
+      <a class="btn ghost sm" href="emails.php?type=shipped&amp;order=<?= $id ?>">Preview shipping email</a>
     </div>
   </section>
 

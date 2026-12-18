@@ -371,7 +371,8 @@ function email_items_table(array $o): string {
     . '<tr><td colspan="2" style="padding:10px 0;font-weight:bold;border-top:2px solid #111">Total</td><td style="padding:10px 0;text-align:right;font-weight:bold;border-top:2px solid #111">' . inr($o['total']) . '</td></tr></table>';
 }
 
-function email_order_confirmation(array $o): void {
+/* Each customer email has a builder returning [subject, html] (used for sending AND for the admin preview). */
+function build_order_confirmation(array $o): array {
   $personal = array_filter(order_items($o), fn($l) => !empty($l['personal']));
   $waNum = cfg('whatsapp') ?: (catalog()['site']['whatsapp'] ?? '');
   $wa = $waNum ? 'https://wa.me/' . $waNum . '?text=' . rawurlencode('Hi! My order ' . $o['order_no'] . ' — here is my route file:') : '';
@@ -382,23 +383,41 @@ function email_order_confirmation(array $o): void {
     . '<p style="margin-top:18px;font-size:14px"><b>Delivering to</b><br>' . e($o['name']) . '<br>' . nl2br(e($o['address'])) . ', ' . e($o['city']) . ' ' . e($o['pin']) . '<br>' . e($o['phone']) . '</p>'
     . '<p style="font-size:14px;color:#555">We\'ll email you the tracking link as soon as your order ships. You can also follow your order any time in '
     . '<a href="' . e(rtrim(cfg('site_url', ''), '/') . '/account.html') . '">My account</a> (log in with this email, no password needed).</p>';
-  send_mail($o['email'], 'Order confirmed · ' . $o['order_no'], email_wrap('Thank you — your order is confirmed', $body));
+  return ['Order confirmed · ' . $o['order_no'], email_wrap('Thank you — your order is confirmed', $body)];
+}
+function email_order_confirmation(array $o): void {
+  [$subject, $html] = build_order_confirmation($o);
+  send_mail($o['email'], $subject, $html);
 }
 
-function email_owner_new_order(array $o): void {
-  $owner = cfg('owner_email'); if (!$owner) return;
+function build_owner_new_order(array $o): array {
   $admin = rtrim(cfg('site_url', ''), '/') . '/admin/order.php?id=' . (int)$o['id'];
   $body = '<p><b>' . e($o['name']) . '</b> · ' . e($o['phone']) . ' · ' . e($o['email']) . '<br>' . e($o['city']) . ' ' . e($o['pin']) . '</p>'
     . email_items_table($o) . ($o['note'] ? '<p><b>Order note:</b> ' . e($o['note']) . '</p>' : '')
     . '<p><a href="' . e($admin) . '" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Open in admin</a></p>';
-  send_mail($owner, 'New order ' . $o['order_no'] . ' · ' . inr($o['total']), email_wrap('New paid order', $body), $o['email']);
+  return ['New order ' . $o['order_no'] . ' · ' . inr($o['total']), email_wrap('New paid order', $body)];
+}
+function email_owner_new_order(array $o): void {
+  $owner = cfg('owner_email'); if (!$owner) return;
+  [$subject, $html] = build_owner_new_order($o);
+  send_mail($owner, $subject, $html, $o['email']);
 }
 
-function email_shipped(array $o): void {
+function build_shipped(array $o): array {
   $track = $o['tracking_url'] ?: '';
   $body = '<p>Hi ' . e(strtok($o['name'], ' ')) . ', good news — your order <b>' . e($o['order_no']) . '</b> is on its way!</p>'
     . '<p style="font-size:14px">' . ($o['courier'] ? 'Courier: <b>' . e($o['courier']) . '</b><br>' : '') . ($o['tracking_no'] ? 'Tracking number: <b>' . e($o['tracking_no']) . '</b>' : '') . '</p>'
     . ($track ? '<p><a href="' . e($track) . '" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Track your parcel</a></p>' : '')
     . email_items_table($o);
-  send_mail($o['email'], 'Your order ' . $o['order_no'] . ' has shipped', email_wrap('Your order has shipped', $body));
+  return ['Your order ' . $o['order_no'] . ' has shipped', email_wrap('Your order has shipped', $body)];
+}
+function email_shipped(array $o): void {
+  [$subject, $html] = build_shipped($o);
+  send_mail($o['email'], $subject, $html);
+}
+function build_login_code(string $code, int $minutes): array {
+  return ["Your login code: $code", email_wrap('Your login code',
+    '<p>Use this code to open your account on The Artful Products:</p>'
+    . '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:18px 0">' . e($code) . '</p>'
+    . '<p style="color:#555;font-size:14px">It works for ' . $minutes . ' minutes. If you didn\'t ask for it, you can ignore this email.</p>')];
 }

@@ -57,10 +57,8 @@ try {
     db()->prepare('INSERT INTO customer_codes (email, code_hash, expires, attempts, ip, created_at) VALUES (?,?,?,?,?,?)')
       ->execute([$email, password_hash($code, PASSWORD_DEFAULT), time() + CODE_MINUTES * 60, 0, $ip, time()]);
     db()->prepare('DELETE FROM customer_codes WHERE created_at < ?')->execute([time() - 86400]);
-    send_mail($email, "Your login code: $code", email_wrap('Your login code',
-      '<p>Use this code to open your account on The Artful Products:</p>'
-      . '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:18px 0">' . e($code) . '</p>'
-      . '<p style="color:#555;font-size:14px">It works for ' . CODE_MINUTES . ' minutes. If you didn\'t ask for it, you can ignore this email.</p>'));
+    [$subj, $html] = build_login_code($code, CODE_MINUTES);
+    send_mail($email, $subj, $html);
     send_json(200, ['ok' => true]);
   }
 
