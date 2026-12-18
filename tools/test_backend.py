@@ -162,6 +162,7 @@ pids = re.findall(r'photo\.php\?id=(\d+)"', b)
 check("photos shown on the order page", len(set(pids)) == 2)
 s, img, _ = req(f"/admin/photo.php?id={pids[0]}"); check("photo served to the admin", s == 200 and len(img) > 100)
 s, b, _ = req("/admin/index.php?view=all"); check("orders list shows the photo count", "📷 2" in b)
+check("lifetime earnings card shown", "Lifetime earnings" in b and " received" in b)
 files_dir = ROOT / "artful-uploads/orders"
 check("photos stored outside the website folder", files_dir.exists() and len(list(files_dir.glob(f"{hid}-*"))) == 2)
 token = re.search(r'name="csrf" value="([^"]+)"', req(f"/admin/order.php?id={hid}")[1]).group(1)

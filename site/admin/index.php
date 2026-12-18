@@ -39,6 +39,14 @@ $sum = function (string $since) {
 $today = $sum(date('Y-m-d 00:00:00'));
 $week = $sum(date('Y-m-d 00:00:00', strtotime('monday this week')));
 $month = $sum(date('Y-m-01 00:00:00'));
+/* lifetime: every confirmed order ever (not cancelled, refunded or archived).
+   received = paid in full + advances taken + cash-on-delivery orders already delivered */
+$life = db()->query("SELECT COUNT(*) n, COALESCE(SUM(total),0) t,
+    COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total
+                      WHEN payment_status = 'advance' THEN (CASE WHEN advance_paid < total THEN advance_paid ELSE total END)
+                      WHEN payment_status = 'cod' AND stage = 'delivered' THEN total ELSE 0 END),0) got,
+    MIN(created_at) first_at
+  FROM orders WHERE payment_status IN ('paid','advance','cod') AND stage <> 'cancelled' AND COALESCE(archived,0) = 0")->fetch();
 $notPaid = (int)db()->query("SELECT COUNT(*) FROM orders WHERE {$views['todo'][1]} AND payment_status NOT IN ('paid','refunded')")->fetchColumn();
 $newEnq = (int)db()->query("SELECT COUNT(*) FROM enquiries WHERE status = 'new' AND COALESCE(archived,0) = 0")->fetchColumn();
 
@@ -48,6 +56,8 @@ page_start('Orders', 'index.php');
   <div><small>Today</small><b><?= inr($today['t']) ?></b><span><?= (int)$today['n'] ?> orders</span></div>
   <div><small>This week</small><b><?= inr($week['t']) ?></b><span><?= (int)$week['n'] ?> orders</span></div>
   <div><small>This month</small><b><?= inr($month['t']) ?></b><span><?= (int)$month['n'] ?> orders</span></div>
+  <div class="life"><small>Lifetime earnings</small><b><?= inr($life['t']) ?></b><span><?= (int)$life['n'] ?> orders<?= $life['first_at'] ? ' since ' . e(date('M Y', strtotime($life['first_at']))) : '' ?></span>
+    <span><?= inr($life['got']) ?> received<?= $life['t'] > $life['got'] ? ' · ' . inr($life['t'] - $life['got']) . ' due' : '' ?></span></div>
   <a href="?view=todo"><small>To do</small><b><?= $counts['todo'] ?></b><span><?= $counts['awaiting_route'] ?> awaiting route · <?= $notPaid ?> with money due</span></a>
   <a href="enquiries.php"><small>New enquiries</small><b><?= $newEnq ?></b><span>bulk &amp; contact</span></a>
 </div>
