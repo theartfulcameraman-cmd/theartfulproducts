@@ -25,10 +25,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $cp = custom_product((int)substr($id, 2));
         if (!$cp) throw new InvalidArgumentException('That custom product no longer exists');
         $name = $cp['name']; $personal = (bool)$cp['personal']; $default = (int)$cp['price']; $sku = custom_sku($cp);
-      } elseif ($id === 'oneoff') {                            // typed in for this order only
+      } elseif ($id === 'oneoff') {                            // miscellaneous: anything outside the product range, typed in for this order
         $name = clip($row['name'] ?? '', 160);
-        if ($name === '') throw new InvalidArgumentException('Please name the one-off item');
-        $personal = !empty($row['personal']); $default = 0; $sku = 'TAP-ONEOFF';
+        if ($name === '') throw new InvalidArgumentException('Please say what the miscellaneous item is');
+        if (trim((string)($row['price'] ?? '')) === '') throw new InvalidArgumentException('Please enter a price for “' . $name . '” (0 if it is free)');
+        $personal = !empty($row['personal']); $default = 0; $sku = 'TAP-MISC';
       } elseif (isset($byId[$id])) {                           // website product
         $p = $byId[$id]; $name = $p['name']; $personal = !empty($p['personal']); $default = unit_price($p, $qty, 0);
         $names = array_column($p['colours'] ?? [], 'name');
@@ -100,13 +101,14 @@ if ($custom) {
   foreach ($custom as $cp) $options .= '<option value="c:' . (int)$cp['id'] . '" data-price="' . (int)$cp['price'] . '">' . e(custom_sku($cp) . ' · ' . $cp['name']) . '</option>';
   $options .= '</optgroup>';
 }
-$options .= '<optgroup label="Other"><option value="oneoff" data-price="">TAP-ONEOFF · One-off item (type a name)…</option></optgroup>';
+$options .= '<optgroup label="Anything else"><option value="oneoff" data-price="">TAP-MISC · Miscellaneous (anything else)</option></optgroup>';
 
 page_start('New order', 'new-order.php');
 ?>
 <h1>Add an order by hand</h1>
 <p class="muted">For expo-stall, WhatsApp, phone, corporate or any custom order. Items can be website products, your
-  <a href="products.php">custom products</a> (never shown on the website), or a one-off item. Prices can be changed per order.</p>
+  <a href="products.php">custom products</a> (never shown on the website), or <b>Miscellaneous</b> for anything outside your products
+  (pick it at the bottom of the product list and type what it is). Prices can be changed per order.</p>
 <?php if ($error): ?><p class="warn"><?= e($error) ?></p><?php endif; ?>
 <form method="post" class="card form" id="nf" enctype="multipart/form-data">
   <?= csrf_field() ?>
@@ -116,7 +118,7 @@ page_start('New order', 'new-order.php');
     <?php for ($i = 0; $i < 3; $i++): ?>
       <div class="itemrow2" data-i="<?= $i ?>">
         <div class="pick"><select name="item[<?= $i ?>][id]" class="prod"><?= $options ?></select>
-          <input name="item[<?= $i ?>][name]" class="oneoff" placeholder="Item name, e.g. Custom office trophy" hidden>
+          <input name="item[<?= $i ?>][name]" class="oneoff" placeholder="What is it? e.g. Printed nameplate, gift hamper" hidden>
           <label class="chk oneoff" hidden><input type="checkbox" name="item[<?= $i ?>][personal]" value="1"> needs route file</label></div>
         <input name="item[<?= $i ?>][qty]" type="number" min="1" value="1" aria-label="Quantity">
         <input name="item[<?= $i ?>][price]" type="number" min="0" class="price" placeholder="price" aria-label="Price each">

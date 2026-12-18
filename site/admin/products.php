@@ -118,7 +118,7 @@ page_start('Custom products', 'products.php');
       <?php $cats = []; foreach (catalog()['products'] as $p) { $parts = explode('-', product_sku($p)); $cats[$parts[1] ?? ''] = $p['cat']; }
             $cols = []; foreach (catalog()['products'] as $p) foreach ($p['colours'] ?? [] as $c) if (!empty($c['code'])) $cols[$c['code']] = $c['name']; ksort($cols); ?>
       <p><b>Category</b><br><?php foreach ($cats as $k => $v): ?><span class="sku"><?= e($k) ?></span> <?= e(ucwords(str_replace('-', ' ', $v))) ?><br><?php endforeach; ?>
-        <span class="sku">CUS</span> Custom product (admin only)<br><span class="sku">ONEOFF</span> One-off item typed into an order</p>
+        <span class="sku">CUS</span> Custom product (admin only)<br><span class="sku">MISC</span> Miscellaneous: anything outside your products, typed into an order (older orders show ONEOFF)</p>
       <p><b>Colour</b><br><?php foreach ($cols as $k => $v): ?><span class="sku"><?= e($k) ?></span> <?= e($v) ?><br><?php endforeach; ?></p>
       <p class="muted">Custom products: <span class="sku">TAP-CUS-AWA-003</span> = custom · first 3 letters of its category (Awards) · product number 3.</p></div>
   </div>

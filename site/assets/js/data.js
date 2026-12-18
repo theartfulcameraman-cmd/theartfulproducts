@@ -83,7 +83,7 @@ const COLOURS = {
    short, desc are required. Everything else is optional:
      sku:      "TAP-<category code>-<3-letter product code>", e.g. "TAP-MAG-TRL".
                The colour code is added per order line: TAP-MAG-TRL-CHR = Trail magnet, Charcoal.
-               Custom (admin-only) products get TAP-CUS-<category>-<number>; one-off items TAP-ONEOFF.
+               Custom (admin-only) products get TAP-CUS-<category>-<number>; miscellaneous items TAP-MISC.
      images:   ["assets/img/products/trail-magnet-1.jpg", …]  (real photos)
      colours:  [COLOURS.charcoal, …]       options: { label, values, extra }
      personal: true  → shows the "your event & details" box

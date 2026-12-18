@@ -208,7 +208,7 @@ function delete_order_photo(array $ph): void {
 /* SKU for an order line, worked out from what it is (website / custom / one-off) */
 function line_sku(array $l): string {
   $id = (string)($l['id'] ?? '');
-  if ($id === 'oneoff') return 'TAP-ONEOFF';
+  if ($id === 'oneoff') return 'TAP-MISC';
   if (str_starts_with($id, 'c:')) { $cp = custom_product((int)substr($id, 2)); return $cp ? custom_sku($cp) : 'TAP-CUS-' . str_pad(substr($id, 2), 3, '0', STR_PAD_LEFT); }
   foreach (catalog()['products'] as $p) if ($p['id'] === $id) return product_sku($p, (string)($l['colour'] ?? ''));
   return 'TAP-' . strtoupper($id);

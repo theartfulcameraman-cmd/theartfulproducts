@@ -39,7 +39,7 @@ function catalog(): array {
 /* ---- SKUs ----
    TAP-<category>-<product>-<colour>   e.g. TAP-FRM-TER-OAK = Terrain frame, Oak
    TAP-CUS-<category>-<number>          custom (admin-only) product, e.g. TAP-CUS-AWA-003
-   TAP-ONEOFF                           one-off item typed into an order */
+   TAP-MISC                             miscellaneous item typed into an order (older orders: TAP-ONEOFF) */
 function product_sku(array $p, string $colour = ''): string {
   $sku = (string)($p['sku'] ?? ('TAP-' . strtoupper(substr(preg_replace('/[^a-z]/i', '', (string)($p['id'] ?? 'X')), 0, 6))));
   foreach (($p['colours'] ?? []) as $c) if ($colour !== '' && $c['name'] === $colour && !empty($c['code'])) return $sku . '-' . $c['code'];

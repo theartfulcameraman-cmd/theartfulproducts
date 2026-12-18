@@ -151,6 +151,7 @@ page_start($o['order_no']);
           <?php $x = array_filter([$l['colour'] ?? '', $l['opt'] ?? '']); if ($x): ?><br><span class="muted"><?= e(implode(' · ', $x)) ?></span><?php endif; ?>
           <?php if (!empty($l['note'])): ?><div class="note">“<?= e($l['note']) ?>”</div><?php endif; ?>
           <?php if (!empty($l['personal'])): ?><span class="tag">Personalised</span><?php endif; ?>
+          <?php if (($l['id'] ?? '') === 'oneoff'): ?><span class="tag">Miscellaneous</span><?php endif; ?>
         </div>
         <b><?= inr($l['total']) ?></b>
       </div>

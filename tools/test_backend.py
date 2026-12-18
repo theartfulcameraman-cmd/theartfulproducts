@@ -138,7 +138,14 @@ s, b, _ = req("/admin/new-order.php"); token = re.search(r'name="csrf" value="([
 s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "trail-magnet", "item[0][qty]": "1", "name": "No Amount", "payment_status": "advance", "advance_paid": ""})
 check("advance without an amount is refused", "enter the advance amount" in b)
 s, b, _ = req(f"/admin/order.php?id={hid}"); check("order page shows the item SKU", "TAP-FRM-TER-CHR" in b)
-s, b, _ = req("/admin/new-order.php"); check("+ New order lists products by SKU", "TAP-MAG-TRL · 3D Trail Fridge Magnet" in b and "TAP-ONEOFF" in b)
+s, b, _ = req("/admin/new-order.php"); check("+ New order lists products by SKU", "TAP-MAG-TRL · 3D Trail Fridge Magnet" in b and "TAP-MISC · Miscellaneous" in b)
+token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
+s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "oneoff", "item[0][name]": "Wedding gift hamper", "item[0][qty]": "2", "item[0][price]": "",
+    "name": "Misc Buyer", "payment_status": "paid", "method": "Cash", "ship": "0", "order_date": ""})
+check("miscellaneous item needs a price", "enter a price for" in b)
+s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "oneoff", "item[0][name]": "Wedding gift hamper", "item[0][qty]": "2", "item[0][price]": "650",
+    "name": "Misc Buyer", "payment_status": "paid", "method": "Cash", "ship": "0", "order_date": ""})
+check("miscellaneous item saved with TAP-MISC", "Wedding gift hamper" in b and "TAP-MISC" in b and "Miscellaneous" in b and "₹1,300" in b, b[:300])
 s, b, _ = req("/admin/export.php?view=all"); check("CSV export has SKUs", "SKUs" in b and "TAP-FRM-TER-CHR x1" in b)
 
 print("\n9. Order photos (private, admin only)")
@@ -205,7 +212,7 @@ s, b, _ = req("/admin/products.php", form={"csrf": token, "id": "0", "name": "Cl
 check("duplicate SKU refused", "already used" in b)
 cpid = re.search(r"\?edit=(\d+)", b).group(1)
 s, b, _ = req("/admin/new-order.php"); check("custom product offered in + New order", "Corporate Trek Trophy" in b and "not on website" in b)
-check("one-off item option offered", "One-off item" in b)
+check("miscellaneous item option offered", "TAP-MISC · Miscellaneous (anything else)" in b)
 for page in ["/index.html", "/shop.html", "/api/catalog.json", "/assets/js/data.js", "/sitemap.xml"]:
     s, body, _ = req(page); check(f"not on website: {page}", "Corporate Trek Trophy" not in body)
 s, r = js("/api/create-order.php", {"items": [{"id": "c:" + cpid, "qty": 1}], "customer": customer})
@@ -221,7 +228,7 @@ check("custom item names on the order", "Corporate Trek Trophy" in b and "Custom
 check("order source recorded", "Order from: Corporate" in b)
 s, b, _ = req("/admin/new-order.php"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "oneoff", "item[0][name]": "", "item[0][qty]": "1", "name": "X", "payment_status": "paid"})
-check("one-off item without a name is refused", "Please name the one-off item" in b)
+check("miscellaneous item without a name is refused", "say what the miscellaneous item is" in b)
 s, b, _ = req(f"/admin/products.php?edit={cpid}"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 s, b, _ = req("/admin/products.php", form={"csrf": token, "id": cpid, "name": "Corporate Trek Trophy", "price": "2500", "category": "Awards", "description": "", "personal": "1"})
 check("retired product shown as Archived", "Archived" in b)
