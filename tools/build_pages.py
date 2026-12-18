@@ -36,6 +36,7 @@ SHELL = """<!doctype html>
 </main>
 <footer id="site-footer"></footer>
 <script src="assets/js/data.js"></script>
+<script src="api/products.php"></script><!-- products added in the admin (website ones) -->
 <script src="assets/js/built.js"></script>
 <script src="assets/js/pricing.js"></script>
 <script src="assets/js/store.js"></script>
@@ -280,7 +281,7 @@ def catalog():
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page()
         pg.set_content("<script>" + (SITE / "assets/js/data.js").read_text(encoding="utf-8") + "</script>")
-        data = pg.evaluate("() => ({ site: window.SITE, cats: window.CATEGORIES, products: window.PRODUCTS })")
+        data = pg.evaluate("() => ({ site: window.SITE, cats: window.CATEGORIES, products: window.PRODUCTS, sports: window.SPORTS })")
         b.close()
     return data
 
@@ -333,7 +334,7 @@ S, CATS, PRODUCTS = data["site"], data["cats"], data["products"]
 # catalogue the PHP payment server prices orders from (site/api/catalog.json) — always rebuilt from data.js
 _srv = {k: S.get(k) for k in ("name", "whatsapp", "freeShippingAbove", "shippingFlat", "giftWrap", "flashSale")}
 _srv["discountCodes"] = S.get("discountCodes") or {}
-(SITE / "api/catalog.json").write_text(json.dumps({"site": _srv, "products": PRODUCTS}, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
+(SITE / "api/catalog.json").write_text(json.dumps({"site": _srv, "products": PRODUCTS, "cats": CATS, "sports": data.get("sports") or []}, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
 og_images(PRODUCTS)
 
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "The Artful Products",

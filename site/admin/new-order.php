@@ -7,8 +7,8 @@ if (admin_ready()) { header('Location: login.php'); exit; }
 require_login();
 
 $cat = catalog();
-$site = array_values(array_filter($cat['products'], fn($p) => ($p['status'] ?? 'live') === 'live' && !empty($p['price'])));
-$byId = []; foreach ($cat['products'] as $p) $byId[$p['id']] = $p;
+$site = array_values(array_filter(all_products(), fn($p) => ($p['status'] ?? 'live') === 'live' && !empty($p['price'])));
+$byId = []; foreach (all_products() as $p) $byId[$p['id']] = $p;
 $custom = custom_products();
 $error = '';
 

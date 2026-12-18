@@ -30,23 +30,6 @@
     "cycling",
     "trekking"
    ],
-   "colours": [
-    {
-     "name": "Charcoal",
-     "hex": "#2B2A28",
-     "code": "CHR"
-    },
-    {
-     "name": "Chalk",
-     "hex": "#F1EFEA",
-     "code": "CHK"
-    },
-    {
-     "name": "Sand",
-     "hex": "#D8C6A5",
-     "code": "SND"
-    }
-   ],
    "short": "Your route raised on real terrain, on a strong magnet.",
    "desc": "A palm-sized relief of the terrain you covered, with your route raised on top in a contrasting colour. Backed with a strong magnet.",
    "specs": [
@@ -184,6 +167,50 @@
     "Medal mount + name plate",
     "Dispatch in 7–10 working days"
    ]
+  }
+ ],
+ "cats": [
+  {
+   "id": "fridge-magnets",
+   "code": "MAG",
+   "name": "3D Trail Fridge Magnets",
+   "art": "magnet",
+   "blurb": "The ride, run or trek you finished, raised in 3D on your fridge."
+  },
+  {
+   "id": "keychains",
+   "code": "KEY",
+   "name": "3D Trail Keychains",
+   "art": "keychain",
+   "blurb": "Your route outline, carried every day."
+  },
+  {
+   "id": "frames",
+   "code": "FRM",
+   "name": "Terrain Frames",
+   "art": "frame",
+   "blurb": "Your route in 3D terrain, framed next to your medal."
+  },
+  {
+   "id": "medal-display",
+   "code": "MED",
+   "name": "Medal Display",
+   "art": "holder",
+   "blurb": "Ridge-line racks for every medal you've earned."
+  }
+ ],
+ "sports": [
+  {
+   "id": "running",
+   "name": "Running"
+  },
+  {
+   "id": "cycling",
+   "name": "Cycling"
+  },
+  {
+   "id": "trekking",
+   "name": "Trekking"
   }
  ]
 }

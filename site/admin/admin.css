@@ -165,3 +165,15 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; font-size:
   .itemrow2 .pick, .itemrow2 [name$="[note]"] { grid-column: 1 / -1; }
   .enq dl { grid-template-columns: 1fr; }
 }
+
+/* products */
+.tr.prow { grid-template-columns: 56px 2fr 1.1fr 90px 60px 1.6fr; }
+.prow .actions { justify-content: flex-end; flex-wrap: wrap; gap: 6px; } .prow .actions form { margin: 0; }
+.pthumb img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; display: block; background: #f1efea; }
+.pthumb:empty::before { content: ""; display: block; width: 48px; height: 48px; border-radius: 8px; background: #f1efea; }
+.tag-web { background: #dff3e6; color: #1d5e33; }
+.kindpick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kopt { display: flex !important; gap: 10px; align-items: flex-start; border: 2px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; }
+.kopt:has(input:checked) { border-color: var(--ink); background: #faf9f6; }
+.kopt input { margin-top: 3px; width: auto !important; flex: none; } .kopt b { display: block; } .kopt small { display: block; color: var(--ink-2); font-weight: 400; margin-top: 2px; }
+@media (max-width: 900px) { .tr.prow { grid-template-columns: 56px 1fr; } .prow .actions { grid-column: 1 / -1; justify-content: flex-start; } .kindpick { grid-template-columns: 1fr; } }

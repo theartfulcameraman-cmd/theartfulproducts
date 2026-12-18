@@ -94,7 +94,7 @@ window.PRODUCTS = [
   { id: "trail-magnet", sku: "TAP-MAG-TRL", name: "3D Trail Fridge Magnet", cat: "fridge-magnets", art: "magnet",
     price: 349,                          // PLACEHOLDER price
     best: true, personal: true,
-    sports: ["running", "cycling", "trekking"], colours: [COLOURS.charcoal, COLOURS.white, COLOURS.sand],
+    sports: ["running", "cycling", "trekking"],          // no colour choice
     short: "Your route raised on real terrain, on a strong magnet.",
     desc: "A palm-sized relief of the terrain you covered, with your route raised on top in a contrasting colour. Backed with a strong magnet.",
     specs: ["Approx. 70 × 50 mm", "Two-colour 3D print", "Strong magnet backing", "Dispatch in 3–5 working days"] },

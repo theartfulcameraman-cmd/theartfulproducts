@@ -10,7 +10,7 @@ $body = require_post();
 $cat = catalog();
 
 try {
-  $t = compute_order((array)($body['items'] ?? []), ['code' => $body['code'] ?? '', 'wrap' => !empty($body['wrap'])], $cat['site'], $cat['products']);
+  $t = compute_order((array)($body['items'] ?? []), ['code' => $body['code'] ?? '', 'wrap' => !empty($body['wrap'])], $cat['site'], all_products());
 } catch (InvalidArgumentException $e) {
   send_json(400, ['error' => $e->getMessage()]);
 }

@@ -124,6 +124,9 @@ function migrate(PDO $p): void {
     description TEXT, personal INT DEFAULT 0, active INT DEFAULT 1
   )$tail");
   try { $p->exec("ALTER TABLE custom_products ADD COLUMN sku VARCHAR(40) DEFAULT ''"); } catch (PDOException $e) {}
+  // products added in the admin: kind 'custom' (admin-only) or 'website' (sold on the shop)
+  foreach (["kind VARCHAR(10) DEFAULT 'custom'", "slug VARCHAR(80) DEFAULT ''", 'short TEXT', 'specs TEXT', 'images TEXT', 'sports VARCHAR(120) DEFAULT \'\''] as $col)
+    try { $p->exec('ALTER TABLE custom_products ADD COLUMN ' . $col); } catch (PDOException $e) {}
   // photos attached to an order (files live in photo_dir(), outside the website folder)
   $p->exec("CREATE TABLE IF NOT EXISTS order_photos (
     id $id, order_id INT, created_at VARCHAR(20), file VARCHAR(80), mime VARCHAR(30), caption VARCHAR(200) DEFAULT ''
@@ -156,10 +159,34 @@ function order_items(array $o): array {
 const PHOTO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
 const PHOTO_MAX_BYTES = 15 * 1024 * 1024;
 
-function photo_dir(): string {
-  $d = rtrim((string)(cfg('uploads_dir') ?: dirname(__DIR__, 2) . '/artful-uploads'), '/\\') . '/orders';
+function uploads_dir(string $sub): string {
+  $d = rtrim((string)(cfg('uploads_dir') ?: dirname(__DIR__, 2) . '/artful-uploads'), '/\\') . '/' . $sub;
   if (!is_dir($d) && !@mkdir($d, 0750, true)) throw new RuntimeException('Could not create the photo folder on the server');
   return $d;
+}
+function photo_dir(): string { return uploads_dir('orders'); }
+function product_img_dir(): string { return uploads_dir('products'); }
+
+/* Check and store uploaded images from an <input type=file name="x[]" multiple>.
+   Returns [list of [file, mime], list of problems]. */
+function store_images(array $files, string $dir, string $prefix): array {
+  $ok = []; $errors = [];
+  foreach ((array)($files['name'] ?? []) as $i => $name) {
+    $err = (int)($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+    if ($err === UPLOAD_ERR_NO_FILE) continue;
+    $label = $name !== '' ? $name : 'photo ' . ($i + 1);
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) { $errors[] = "$label is too large for the server"; continue; }
+    if ($err !== UPLOAD_ERR_OK) { $errors[] = "$label didn't upload (error $err)"; continue; }
+    $tmp = (string)$files['tmp_name'][$i];
+    if (!is_uploaded_file($tmp) && !is_file($tmp)) { $errors[] = "$label didn't upload"; continue; }
+    if (filesize($tmp) > PHOTO_MAX_BYTES) { $errors[] = "$label is over 15 MB"; continue; }
+    $mime = @getimagesize($tmp)['mime'] ?? '';
+    if (!isset(PHOTO_TYPES[$mime])) { $errors[] = "$label isn't a JPG, PNG, WebP or GIF photo"; continue; }
+    $file = $prefix . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '.' . PHOTO_TYPES[$mime];
+    if (!@move_uploaded_file($tmp, $dir . '/' . $file) && !@rename($tmp, $dir . '/' . $file)) { $errors[] = "$label couldn't be saved on the server"; continue; }
+    $ok[] = [$file, $mime];
+  }
+  return [$ok, $errors];
 }
 function order_photos(int $orderId): array {
   $s = db()->prepare('SELECT * FROM order_photos WHERE order_id = ? ORDER BY id'); $s->execute([$orderId]);
@@ -177,26 +204,11 @@ function photo_counts(array $orderIds): array {
 }
 /* Save the photos from an <input type=file name="photos[]" multiple>. Returns [saved count, list of problems]. */
 function save_order_photos(int $orderId, array $files, string $caption = ''): array {
-  $saved = 0; $errors = [];
-  $names = (array)($files['name'] ?? []);
-  foreach ($names as $i => $name) {
-    $err = (int)($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
-    if ($err === UPLOAD_ERR_NO_FILE) continue;
-    $label = $name !== '' ? $name : 'photo ' . ($i + 1);
-    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) { $errors[] = "$label is too large for the server"; continue; }
-    if ($err !== UPLOAD_ERR_OK) { $errors[] = "$label didn't upload (error $err)"; continue; }
-    $tmp = (string)$files['tmp_name'][$i];
-    if (!is_uploaded_file($tmp) && !is_file($tmp)) { $errors[] = "$label didn't upload"; continue; }
-    if (filesize($tmp) > PHOTO_MAX_BYTES) { $errors[] = "$label is over 15 MB"; continue; }
-    $info = @getimagesize($tmp);
-    $mime = $info['mime'] ?? '';
-    if (!isset(PHOTO_TYPES[$mime])) { $errors[] = "$label isn't a JPG, PNG, WebP or GIF photo"; continue; }
-    $file = $orderId . '-' . date('Ymd-His') . '-' . bin2hex(random_bytes(6)) . '.' . PHOTO_TYPES[$mime];
-    if (!@move_uploaded_file($tmp, photo_dir() . '/' . $file) && !@rename($tmp, photo_dir() . '/' . $file)) { $errors[] = "$label couldn't be saved on the server"; continue; }
+  [$ok, $errors] = store_images($files, photo_dir(), (string)$orderId);
+  foreach ($ok as [$file, $mime])
     db()->prepare('INSERT INTO order_photos (order_id, created_at, file, mime, caption) VALUES (?,?,?,?,?)')
       ->execute([$orderId, now(), $file, $mime, clip($caption, 200)]);
-    $saved++;
-  }
+  $saved = count($ok);
   if ($saved) add_event($orderId, 'photo', $saved . ' photo' . ($saved > 1 ? 's' : '') . ' added' . ($caption !== '' ? ': ' . clip($caption, 200) : ''));
   return [$saved, $errors];
 }
@@ -210,13 +222,21 @@ function line_sku(array $l): string {
   $id = (string)($l['id'] ?? '');
   if ($id === 'oneoff') return 'TAP-MISC';
   if (str_starts_with($id, 'c:')) { $cp = custom_product((int)substr($id, 2)); return $cp ? custom_sku($cp) : 'TAP-CUS-' . str_pad(substr($id, 2), 3, '0', STR_PAD_LEFT); }
-  foreach (catalog()['products'] as $p) if ($p['id'] === $id) return product_sku($p, (string)($l['colour'] ?? ''));
+  foreach (all_products() as $p) if ($p['id'] === $id) return product_sku($p, (string)($l['colour'] ?? ''));
   return 'TAP-' . strtoupper($id);
 }
 function custom_sku(array $cp): string {
   if (!empty($cp['sku'])) return $cp['sku'];
+  if (product_kind($cp) === 'website') {   // website product: TAP-<category code>-<3 letters of the name>
+    $code = ''; foreach ((array)(catalog()['cats'] ?? []) as $c) if ($c['id'] === $cp['category']) $code = $c['code'] ?? '';
+    $code = $code ?: strtoupper(substr(preg_replace('/[^a-z]/i', '', (string)$cp['category']), 0, 3)) ?: 'GEN';
+    return 'TAP-' . $code . '-' . str_pad(strtoupper(substr(preg_replace('/[^a-z]/i', '', (string)$cp['name']), 0, 3)), 3, 'X');
+  }
   $cat = strtoupper(substr(preg_replace('/[^a-z]/i', '', (string)$cp['category']), 0, 3)) ?: 'GEN';
-  return 'TAP-CUS-' . str_pad($cat, 3, 'X') . '-' . str_pad((string)(int)$cp['id'], 3, '0', STR_PAD_LEFT);
+  // running number among custom products only (website products share the table)
+  $n = (int)$cp['id'];
+  try { $q = db()->prepare("SELECT COUNT(*) FROM custom_products WHERE id <= ? AND COALESCE(NULLIF(kind,''),'custom') = 'custom'"); $q->execute([(int)$cp['id']]); $n = max(1, (int)$q->fetchColumn()); } catch (Throwable $e) {}
+  return 'TAP-CUS-' . str_pad($cat, 3, 'X') . '-' . str_pad((string)$n, 3, '0', STR_PAD_LEFT);
 }
 
 function add_event(int $orderId, string $kind, string $message): void {
@@ -279,8 +299,38 @@ function order_mark_failed(array $o, string $reason): void {
 }
 
 /* ---------------- custom products (admin only) ---------------- */
-function custom_products(bool $activeOnly = true): array {
-  return db()->query('SELECT * FROM custom_products' . ($activeOnly ? ' WHERE active = 1' : '') . ' ORDER BY active DESC, name')->fetchAll();
+/* products added in the admin. $kind: 'custom' (admin-only), 'website' (on the shop) or null (both) */
+function custom_products(bool $activeOnly = true, ?string $kind = 'custom'): array {
+  $w = [];
+  if ($activeOnly) $w[] = 'active = 1';
+  if ($kind) $w[] = "COALESCE(NULLIF(kind,''),'custom') = " . db()->quote($kind);
+  return db()->query('SELECT * FROM custom_products' . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY active DESC, name')->fetchAll();
+}
+function product_kind(array $cp): string { return ($cp['kind'] ?? '') === 'website' ? 'website' : 'custom'; }
+
+/* website products added in the admin, in the same shape as PRODUCTS in data.js */
+function db_website_products(bool $activeOnly = true): array {
+  $cats = []; foreach ((array)(catalog()['cats'] ?? []) as $c) $cats[$c['id']] = $c;
+  $out = [];
+  foreach (custom_products($activeOnly, 'website') as $cp) {
+    $imgs = json_decode((string)($cp['images'] ?? ''), true) ?: [];
+    $out[] = [
+      'id' => $cp['slug'], 'sku' => custom_sku($cp), 'name' => $cp['name'], 'cat' => $cp['category'],
+      'art' => $cats[$cp['category']]['art'] ?? 'frame', 'price' => (int)$cp['price'], 'personal' => (bool)$cp['personal'],
+      'short' => (string)($cp['short'] ?? ''), 'desc' => (string)($cp['description'] ?? '') ?: (string)($cp['short'] ?? ''),
+      'specs' => array_values(array_filter(array_map('trim', preg_split('/\R/', (string)($cp['specs'] ?? ''))))),
+      'sports' => array_values(array_filter(explode(',', (string)($cp['sports'] ?? '')))),
+      'images' => array_map(fn($f) => 'api/img.php?f=' . rawurlencode($f), $imgs),
+      'status' => 'live', 'added' => true,
+    ];
+  }
+  return $out;
+}
+/* every product the shop sells: data.js products + website products added in the admin */
+function all_products(): array {
+  static $all = null;
+  if ($all === null) { try { $extra = db_configured() ? db_website_products() : []; } catch (Throwable $e) { $extra = []; } $all = array_merge(catalog()['products'], $extra); }
+  return $all;
 }
 function custom_product(int $id): ?array {
   $s = db()->prepare('SELECT * FROM custom_products WHERE id = ?'); $s->execute([$id]);
