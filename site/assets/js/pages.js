@@ -93,12 +93,14 @@
     document.addEventListener("colour:change", e => { if (e.detail.id === fp.id) $("#spot-img").innerHTML = img(fp, 0, e.detail.hex); });
 
     // lookbook — hotspots for whichever of these products exist
-    const spots = [{ id: "terrain-frame", x: 30, y: 36, sx: 140, sy: 60, w: 330 }, { id: "medal-holder-trail", x: 73, y: 20, sx: 588, sy: 0, w: 290 }, { id: "trail-magnet", x: 73, y: 64, sx: 640, sy: 290, w: 170 }, { id: "route-keychain", x: 36, y: 80, sx: 270, sy: 420, w: 150 }].filter(s => byId(s.id));
+    // photo: site/assets/img/lookbook-wall.jpg; x / y = where the + sits, in % of the photo
+    const spots = [{ id: "terrain-frame", x: 30.5, y: 35 }, { id: "medal-holder-trail", x: 57, y: 33.5 }, { id: "medal-holder", x: 85.5, y: 41 },
+      { id: "trail-magnet", x: 15.5, y: 77 }, { id: "trail-paperweight", x: 52, y: 81 }, { id: "route-keychain", x: 71.5, y: 83 }].filter(s => byId(s.id));
     if (spots.length >= 2) {
-      $("#lookbook").innerHTML = `<div class="lb-scene">${lookScene(spots)}${spots.map(s => { const p = byId(s.id); return `
-          <div class="hs" style="left:${s.x}%;top:${s.y}%"><button aria-label="Show ${esc(p.name)}" aria-expanded="false">+</button>
-            <a class="hot-card ${s.x > 55 ? "l" : ""}" href="${T().purl(p)}"><span>${img(p)}</span><span><b>${esc(p.name)}</b>${priceHtml(p)}</span></a></div>`; }).join("")}</div>
-        <div class="lb-txt"><span class="kick">Shop the wall</span><h2>A home for everything you've earned</h2><p class="muted">A frame for the big one, a holder for your medal, and your routes on the fridge. Tap the dots to shop.</p><a class="btn primary" href="shop.html">Shop all products</a></div>`;
+      $("#lookbook").innerHTML = `<div class="lb-scene"><img class="lb-photo" src="assets/img/lookbook-wall.jpg" width="1567" height="1004" loading="lazy" alt="Terrain award frame, medal holders, fridge magnet, paperweight and keychain on a desk and wall">${spots.map(s => { const p = byId(s.id); return `
+          <div class="hs ${s.y > 60 ? "up" : ""}" style="left:${s.x}%;top:${s.y}%;--x:${s.x};--y:${s.y}"><button aria-label="Show ${esc(p.name)}" aria-expanded="false">+</button>
+            <a class="hot-card" href="${T().purl(p)}"><span>${img(p)}</span><span><b>${esc(p.name)}</b>${priceHtml(p)}</span></a></div>`; }).join("")}</div>
+        <div class="lb-txt"><span class="kick">Shop the wall</span><h2>A home for everything you've earned</h2><p class="muted">A frame for the big one, holders for your medals, and your routes on the fridge, the desk and your keys. Tap a + to shop.</p><a class="btn primary" href="shop.html">Shop all products</a></div>`;
       $("#lookbook").addEventListener("click", e => { const b = e.target.closest(".hs > button"); if (!b) return; const h = b.parentElement, on = !h.classList.contains("on"); $$("#lookbook .hs").forEach(x => { x.classList.remove("on"); $("button", x).setAttribute("aria-expanded", "false"); }); if (on) { h.classList.add("on"); b.setAttribute("aria-expanded", "true"); } });
     } else hide("#lookbook-sec");
 
@@ -124,16 +126,6 @@
     $("#details").innerHTML = steps.map(([h, p, a, c], i) => `<div class="dcol"><span class="d-img">${art(a, c, 60 + i)}</span><small>0${i + 1}</small><h3>${h}</h3><p class="muted">${p}</p></div>`).join("");
 
     $("#recent").outerHTML = recentBlock();
-  }
-  function lookScene(spots) {
-    const { art, byId } = T();
-    const piece = s => art(byId(s.id).art, "#2B2A28", 5, 0, "transparent").replace("PLACEHOLDER", "").replace("<svg ", `<svg x="${s.sx}" y="${s.sy}" width="${s.w}" height="${s.w}" `);
-    return `<svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="1000" height="620" fill="#E9E3D8"/><rect y="470" width="1000" height="150" fill="#CDBFA8"/>
-      <rect x="0" y="465" width="1000" height="10" fill="#B9AA90"/>
-      <rect x="600" y="250" width="260" height="215" rx="8" fill="#F4F2EE" stroke="#D6CFC2" stroke-width="3"/>
-      ${spots.map(piece).join("")}
-      <ellipse cx="300" cy="610" rx="160" ry="14" fill="#000" fill-opacity=".06"/></svg>`;
   }
 
   /* ================= COLLECTION ================= */

@@ -368,18 +368,26 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 
 /* ---------- home: lookbook ---------- */
 .lookbook { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: center; }
-.lb-scene { position: relative; border-radius: var(--r-lg); overflow: visible; aspect-ratio: 1000/620; }
-.lb-scene > svg { width: 100%; height: 100%; border-radius: var(--r-lg); }
+.lb-scene { position: relative; border-radius: var(--r-lg); overflow: visible; aspect-ratio: 1567/1004; container-type: inline-size; }
+.lb-photo { object-fit: cover; display: block; }
+.lb-scene > .lb-photo { width: 100%; height: 100%; border-radius: var(--r-lg); }
 .hs { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
 .hs > button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; font-size: 1.3rem; font-weight: 600; cursor: pointer; box-shadow: 0 0 0 6px rgba(255,255,255,.45); animation: pulse 2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 11px rgba(255,255,255,.15); } }
+.hs.on { z-index: 3; }
 .hs.on > button { background: var(--ink); color: #fff; transform: rotate(45deg); animation: none; }
-.hot-card { position: absolute; left: 46px; top: 50%; transform: translateY(-50%); width: 240px; background: #fff; border-radius: 12px; padding: 8px; display: none; gap: 10px; align-items: center; box-shadow: var(--shadow); }
-.hot-card.l { left: auto; right: 46px; }
+/* the card opens below its + (above it for the lower row), always inside the photo, never over another + */
+.hot-card { --w: 240px; position: absolute; top: 46px; left: calc(clamp(8px, var(--x) * 1cqw - var(--w) / 2, 100cqw - var(--w) - 8px) - var(--x) * 1cqw + 17px); width: var(--w); background: #fff; border-radius: 12px; padding: 8px; display: none; gap: 10px; align-items: center; box-shadow: var(--shadow); }
+.hs.up .hot-card { top: auto; bottom: 46px; }
 .hs.on .hot-card { display: flex; }
 .hot-card > span:first-child { width: 64px; height: 64px; border-radius: 8px; overflow: hidden; flex: none; }
 .hot-card > span:last-child { display: grid; font-size: .84rem; }
-@media (max-width: 860px) { .lookbook { grid-template-columns: 1fr; gap: 24px; } .hot-card { width: 200px; } }
+@media (max-width: 860px) { .lookbook { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 600px) {   /* phones: the card sits under the photo, so every + stays reachable */
+  .hs > button { width: 30px; height: 30px; font-size: 1.15rem; box-shadow: 0 0 0 4px rgba(255,255,255,.45); }
+  .hot-card, .hs.up .hot-card { --w: 100cqw; bottom: auto; left: calc(var(--x) * -1cqw + 15px); top: calc((100 - var(--y)) * .6407cqw + 27px); border: 1px solid var(--line); }
+  .lb-scene:has(.hs.on) { margin-bottom: 94px; }
+}
 
 /* ---------- home: testimonials ---------- */
 .tcard { margin: 0; background: var(--soft); border-radius: var(--r); padding: 26px; display: flex; flex-direction: column; gap: 14px; height: 100%; }
