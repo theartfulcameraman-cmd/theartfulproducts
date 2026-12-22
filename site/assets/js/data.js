@@ -96,7 +96,7 @@ const COLOURS = {
 window.PRODUCTS = [
   // Photos of the trail pieces and medal holders are temporary (Dec 2026): replace the files, keep the names.
   { id: "trail-magnet", sku: "TAP-MAG-TRL", name: "3D Trail Fridge Magnet", cat: "fridge-magnets", art: "magnet",
-    price: 349,                          // PLACEHOLDER price
+    price: 599,
     best: true, personal: true,
     sports: ["running", "cycling", "trekking"],
     options: { label: "Shape", values: ["Hexagon", "Round", "Square"], view: [0, 1, 2] },
@@ -106,7 +106,7 @@ window.PRODUCTS = [
     specs: ["Hexagon, round or square", "Multi-colour 3D print", "Event, distance, elevation and time on the border", "Magnets on the back", "Dispatch in 3–5 working days"] },
 
   { id: "trail-paperweight", sku: "TAP-PWT-TRL", name: "3D Trail Paperweight", cat: "paperweights", art: "magnet",
-    price: 349,                          // PLACEHOLDER price
+    price: 549,
     isNew: true, personal: true,
     sports: ["running", "cycling", "trekking"],
     options: { label: "Shape", values: ["Square", "Hexagon", "Round"], view: [0, 1, 2] },
@@ -116,7 +116,7 @@ window.PRODUCTS = [
     specs: ["Square, hexagon or round", "Multi-colour 3D print", "Event, distance, elevation and time on the border", "Dispatch in 3–5 working days"] },
 
   { id: "route-keychain", sku: "TAP-KEY-RTE", name: "3D Trail Keychain", cat: "keychains", art: "keychain",
-    price: 299,                          // PLACEHOLDER price
+    price: 299,
     isNew: true, personal: true,
     sports: ["running", "cycling", "trekking"],
     short: "Your route outline as a slim, tough keychain.",
@@ -124,7 +124,7 @@ window.PRODUCTS = [
     specs: ["Approx. 55 mm tall", "Tough, flexible print", "Steel split ring", "Dispatch in 3–5 working days"] },
 
   { id: "medal-holder-trail", sku: "TAP-MED-TRL", name: "3D Trail Medal Holder", cat: "medal-display", art: "hexholder",
-    price: 1499,                         // PLACEHOLDER price
+    price: 899,
     best: true, personal: true,
     sports: ["running", "cycling", "trekking"],
     options: { label: "On top", values: ["My 3D trail", "My photo"] },
@@ -134,7 +134,7 @@ window.PRODUCTS = [
     specs: ["Hexagon design", "3D trail or your photo on top", "Event, distance, elevation and time on the border", "Dispatch in 3–5 working days"] },
 
   { id: "medal-holder", sku: "TAP-MED-WHT", name: "Classic White Medal Holder", cat: "medal-display", art: "hexholder",
-    price: 999,                          // PLACEHOLDER price
+    price: 499,
     sports: ["running", "cycling", "trekking"],
     images: ["assets/img/products/medal-holder-white-1.jpg"],
     short: "A simple, all-white hexagon holder for your medal.",
@@ -142,7 +142,7 @@ window.PRODUCTS = [
     specs: ["Hexagon design", "Plain white", "3D printed", "Dispatch in 3–5 working days"] },
 
   { id: "terrain-frame", sku: "TAP-FRM-TER", name: "Terrain Award Frame", cat: "frames", art: "frame",
-    price: 3499,                         // PLACEHOLDER price
+    price: 3499,
     best: true, featured: true, badge: "Made to order", personal: true,   // featured = the home-page spotlight
     sports: ["running", "cycling", "trekking"],
     images: ["assets/img/products/terrain-frame-1.jpg", "assets/img/products/terrain-frame-2.jpg", "assets/img/products/terrain-frame-3.jpg",
