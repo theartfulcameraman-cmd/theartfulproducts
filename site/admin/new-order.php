@@ -110,7 +110,7 @@ $options .= '<optgroup label="Anything else"><option value="oneoff" data-price="
 $hasColours = (bool)array_filter($site, fn($p) => !empty($p['colours']));   // the Colour column shows only if some product has colours
 page_start('New order', 'new-order.php');
 ?>
-<?php if (!$hasColours): ?><style>.itemrow2 .colour { display: none; } @media (min-width: 761px) { .items-head, .itemrow2 { grid-template-columns: 2.2fr 70px 110px 2.4fr; } }</style><?php endif; ?>
+<?php if (!$hasColours): ?><style>.itemrow2 .colour { display: none; } @media (min-width: 901px) { .items-head, .itemrow2 { grid-template-columns: 2.2fr 70px 110px 2.4fr; } }</style><?php endif; ?>
 <h1>Add an order by hand</h1>
 <p class="muted">For expo-stall, WhatsApp, phone, corporate or any custom order. Items can be website products, your
   <a href="products.php">custom products</a> (never shown on the website), or <b>Miscellaneous</b> for anything outside your products
