@@ -59,13 +59,13 @@ PAGES = {
 </div></section>
 <section style="padding:0 0 8px" id="flash"></section>
 <section class="sec" id="event-sec" style="padding-top:0"><div class="wrap"><div class="event-strip">
-  <div class="es-txt"><span class="kick">As awarded at</span><h2>The Great Himalayan 2026</h2>
-    <p class="muted">Podium frames with the 600&nbsp;km route in 3D terrain, made for Inspire India&rsquo;s world&rsquo;s highest-altitude ultra cycling race.</p>
-    <a class="btn primary" href="organisers.html#featured">See the event</a></div>
+  <div class="es-txt"><span class="kick">As awarded at</span><h2>The Great Himalayan &amp; The Deccan Cliffhanger 2026</h2>
+    <p class="muted">Award frames with each race&rsquo;s route in 3D terrain, made for two of Inspire India&rsquo;s ultra cycling races: 600&nbsp;km in the Himalayas and 643&nbsp;km across the Deccan.</p>
+    <a class="btn primary" href="organisers.html#featured">See the events</a></div>
   <div class="es-photos">
     <img src="assets/img/products/terrain-frame-5.jpg" alt="Winner holding his terrain award frame" loading="lazy">
-    <img src="assets/img/events/great-himalayan/ad104601.jpg" alt="Podium finisher with his frame" loading="lazy">
-    <img src="assets/img/products/terrain-frame-3.jpg" alt="Close-up of the 3D terrain and route" loading="lazy">
+    <img src="assets/img/events/deccan-cliffhanger/frame.jpg" alt="Winner frame made for The Deccan Cliffhanger 2026" loading="lazy">
+    <img src="assets/img/events/deccan-cliffhanger/terrain.jpg" alt="Close-up of The Deccan Cliffhanger route in 3D terrain" loading="lazy">
   </div>
 </div></div></section>
 
@@ -175,6 +175,23 @@ PAGES = {
     <a href="assets/img/events/great-himalayan/ad104699.jpg" target="_blank" rel="noopener"><img src="assets/img/events/great-himalayan/ad104699.jpg" alt="Rider with their podium frame at The Great Himalayan 2026" loading="lazy" width="1200" height="800"></a>
     <a href="assets/img/events/great-himalayan/ad104619.jpg" target="_blank" rel="noopener"><img src="assets/img/events/great-himalayan/ad104619.jpg" alt="Rider with their podium frame at The Great Himalayan 2026" loading="lazy" width="1200" height="800"></a>
     <a href="assets/img/events/great-himalayan/ad104594.jpg" target="_blank" rel="noopener"><img src="assets/img/events/great-himalayan/ad104594.jpg" alt="Rider with their podium frame at The Great Himalayan 2026" loading="lazy" width="1200" height="800"></a>
+  </div>
+</div></section>
+<section class="sec" id="deccan-cliffhanger" style="padding-top:8px"><div class="wrap">
+  <div class="feat flip">
+    <div class="feat-txt">
+      <span class="kick">Also made for</span>
+      <h2>The Deccan Cliffhanger 2026</h2>
+      <p class="muted">Winner frames for the 13th edition of The Deccan Cliffhanger by Inspire India, held on 28 November 2026.</p>
+      <p>The same idea, designed around a different race: the finisher medal on a race panel in the event&rsquo;s own colours, with the category, distance, date and elevation, and the 643&nbsp;km route along the coast in 3D terrain below it.</p>
+      <ul class="feat-facts">
+        <li><b>643 km</b><span>route in 3D terrain</span></li>
+        <li><b>6,000 m</b><span>elevation, on the panel</span></li>
+        <li><b>13th edition</b><span>in the race&rsquo;s own design</span></li>
+      </ul>
+      <a class="btn primary" href="#enquire">Get frames like these for your event</a>
+    </div>
+    <div class="feat-vid"><video src="assets/video/deccan-frame.mp4" poster="assets/video/deccan-frame.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A Winner frame from The Deccan Cliffhanger 2026, from several angles"></video></div>
   </div>
 </div></section>
 <section class="sec" style="padding-top:8px"><div class="wrap">
