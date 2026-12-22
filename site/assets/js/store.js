@@ -161,6 +161,9 @@
     return art(p.art, hex || p.colours?.[0]?.hex, seedOf(p.id), view);
   }
 
+  // which photo shows the chosen option (e.g. the round one for Shape: Round), from options.view in data.js
+  const optView = (p, i) => p.options?.view?.[i || 0] || 0;
+
   // category picture: the first real photo in that category, else its drawing
   function catImg(c, seed = 0) {
     const p = window.PRODUCTS.find(x => x.cat === c.id && x.images?.length);
@@ -323,7 +326,7 @@
         ${items.length ? `<div class="ship-bar"><p>${left > 0 ? `Add <b>${inr(left)}</b> more for <b>free shipping</b>` : `🎉 You've unlocked <b>free shipping</b>`}</p><i><em style="width:${Math.min(100, sub / S.freeShippingAbove * 100)}%"></em></i></div>
         <div class="dr-body">${items.map((i, n) => { const p = byId(i.id); return `
           <div class="cl">
-            <a class="cl-img" href="${purl(p)}">${img(p, 0, i.hex)}</a>
+            <a class="cl-img" href="${purl(p)}">${img(p, optView(p, i.optIdx), i.hex)}</a>
             <div class="cl-info"><a href="${purl(p)}"><b>${esc(p.name)}</b></a>
               <span class="muted">${[i.colour, i.opt].filter(Boolean).map(esc).join(" · ")}</span>
               ${i.note ? `<span class="note">“${esc(i.note)}”</span>` : ""}
@@ -379,6 +382,8 @@
       const q = Math.max(1, parseInt(f.qty.value) || 1), oi = +(f.opt?.value || 0), ci = +(f.colour?.value || 0);
       $("[data-total]", f).textContent = inr(unit(p, q, oi) * q);
       if (p.colours?.length) { $("[data-cname]", f).textContent = p.colours[ci].name; document.dispatchEvent(new CustomEvent("colour:change", { detail: { id: p.id, hex: p.colours[ci].hex } })); }
+      const qi = $(".qv-img", root);   // quick view: swap the photo with the shape
+      if (qi && p.options?.view && qi.dataset.v !== String(optView(p, oi))) { qi.dataset.v = optView(p, oi); qi.innerHTML = img(p, optView(p, oi)); }
       if (p.options?.view && f.opt) document.dispatchEvent(new CustomEvent("opt:change", { detail: { id: p.id, view: p.options.view[oi] || 0 } }));
       $$("[data-tier]", f).forEach(t => t.classList.toggle("on", +t.dataset.tier === Math.max(...p.tiers.filter(x => q >= x.min).map(x => x.min))));
     };
@@ -468,7 +473,7 @@
   });
 
   /* ---------------- boot ---------------- */
-  window.TAP = { $, $$, inr, esc, param, byId, cat, liveCats, liveSports, hasSale, isBig, featured, store, icon, art, img, catImg, unit, purl, priceHtml, stars, Cart, Wish, Recent, card, toast, open, closeAll, buyBox, wireBuyBox, carousels, seedOf };
+  window.TAP = { $, $$, inr, esc, param, byId, cat, liveCats, liveSports, hasSale, isBig, featured, store, icon, art, img, optView, catImg, unit, purl, priceHtml, stars, Cart, Wish, Recent, card, toast, open, closeAll, buyBox, wireBuyBox, carousels, seedOf };
   document.addEventListener("DOMContentLoaded", () => {
     header(); footer(); cartDrawer(); popup(); refreshCounts();
     const fn = window.TAP_PAGES?.[document.body.dataset.page]; if (fn) fn();

@@ -251,7 +251,7 @@
     document.addEventListener("colour:change", e => { if (e.detail.id === p.id && e.detail.hex !== hex) { hex = e.detail.hex; show(); } });
     document.addEventListener("colour:change", e => { const c = e.detail.id === p.id && p.sku && p.colours?.find(x => x.hex === e.detail.hex), el = $("[data-sku]"); if (c && el) el.textContent = p.sku + (c.code ? "-" + c.code : ""); });
     let optView = 0;   // picking a shape shows the photo of that shape
-    document.addEventListener("opt:change", e => { if (e.detail.id !== p.id || e.detail.view === optView) return; view = optView = e.detail.view; show(); });
+    document.addEventListener("opt:change", e => { if (e.detail.id !== p.id || e.detail.view === optView) return; view = optView = e.detail.view; show(); const sa = $(".sa-img"); if (sa) sa.innerHTML = img(p, view, hex); });
     wireBuyBox($("#pdp"), p);
 
     // tabs
@@ -299,7 +299,7 @@
           <div class="c-head"><span>Product</span><span>Quantity</span><span>Total</span></div>
           ${items.map((i, n) => { const p = byId(i.id); return `
           <div class="c-line">
-            <a class="cl-img" href="${T().purl(p)}">${img(p, 0, i.hex)}</a>
+            <a class="cl-img" href="${T().purl(p)}">${img(p, T().optView(p, i.optIdx), i.hex)}</a>
             <div class="cl-info"><a href="${T().purl(p)}"><b>${esc(p.name)}</b></a><span class="muted">${[i.colour, i.opt].filter(Boolean).map(esc).join(" · ")}</span>${i.note ? `<span class="note">“${esc(i.note)}”</span>` : ""}<span class="muted small">${inr(T().unit(p, i.qty, i.optIdx || 0))} each</span><button class="link" data-rm="${n}">Remove</button></div>
             <div class="qty sm"><button data-d="-1" data-n="${n}" aria-label="Fewer">−</button><span>${i.qty}</span><button data-d="1" data-n="${n}" aria-label="More">+</button></div>
             <b class="cl-total">${inr(Cart.line(i))}</b>
