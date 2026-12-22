@@ -119,23 +119,6 @@
     "cycling",
     "trekking"
    ],
-   "colours": [
-    {
-     "name": "Charcoal",
-     "hex": "#2B2A28",
-     "code": "CHR"
-    },
-    {
-     "name": "Ember",
-     "hex": "#EC683B",
-     "code": "EMB"
-    },
-    {
-     "name": "Glow",
-     "hex": "#CDE7AE",
-     "code": "GLW"
-    }
-   ],
    "short": "Your route outline as a slim, tough keychain.",
    "desc": "The outline of your route as a slim keychain tag, with the event name and date on the back. Steel ring included.",
    "specs": [
@@ -218,23 +201,6 @@
     "running",
     "cycling",
     "trekking"
-   ],
-   "colours": [
-    {
-     "name": "Charcoal",
-     "hex": "#2B2A28",
-     "code": "CHR"
-    },
-    {
-     "name": "Oak",
-     "hex": "#B98B5E",
-     "code": "OAK"
-    },
-    {
-     "name": "Chalk",
-     "hex": "#F1EFEA",
-     "code": "CHK"
-    }
    ],
    "images": [
     "assets/img/products/terrain-frame-1.jpg",

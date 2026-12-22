@@ -181,7 +181,7 @@
   /* ---------------- cart / wishlist / recently viewed ---------------- */
   const CK = "tap_cart_v2", WK = "tap_wish_v1", RK = "tap_recent_v1";
   const Cart = {
-    items: () => store.get(CK, []).filter(i => byId(i.id)),
+    items: () => store.get(CK, []).filter(i => byId(i.id)).map(i => byId(i.id).colours?.length ? i : { ...i, colour: "", hex: "" }),
     save(v) { store.set(CK, v); refreshCounts(); document.dispatchEvent(new Event("cart:change")); },
     add(it) {
       const c = Cart.items(), same = c.find(i => i.id === it.id && i.colour === it.colour && i.opt === it.opt && i.note === it.note);

@@ -137,7 +137,7 @@ s, b, _ = req(f"/admin/order.php?id={hid}", form={**base, "advance_paid": "3499"
 s, b, _ = req("/admin/new-order.php"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "trail-magnet", "item[0][qty]": "1", "name": "No Amount", "payment_status": "advance", "advance_paid": ""})
 check("advance without an amount is refused", "enter the advance amount" in b)
-s, b, _ = req(f"/admin/order.php?id={hid}"); check("order page shows the item SKU", "TAP-FRM-TER-CHR" in b)
+s, b, _ = req(f"/admin/order.php?id={hid}"); check("order page shows the item SKU", "TAP-FRM-TER" in b)
 s, b, _ = req("/admin/new-order.php"); check("+ New order lists products by SKU", "TAP-MAG-TRL · 3D Trail Fridge Magnet" in b and "TAP-MISC · Miscellaneous" in b)
 token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "oneoff", "item[0][name]": "Wedding gift hamper", "item[0][qty]": "2", "item[0][price]": "",
@@ -146,7 +146,7 @@ check("miscellaneous item needs a price", "enter a price for" in b)
 s, b, _ = req("/admin/new-order.php", form={"csrf": token, "item[0][id]": "oneoff", "item[0][name]": "Wedding gift hamper", "item[0][qty]": "2", "item[0][price]": "650",
     "name": "Misc Buyer", "payment_status": "paid", "method": "Cash", "ship": "0", "order_date": ""})
 check("miscellaneous item saved with TAP-MISC", "Wedding gift hamper" in b and "TAP-MISC" in b and "Miscellaneous" in b and "₹1,300" in b, b[:300])
-s, b, _ = req("/admin/export.php?view=all"); check("CSV export has SKUs", "SKUs" in b and "TAP-FRM-TER-CHR x1" in b)
+s, b, _ = req("/admin/export.php?view=all"); check("CSV export has SKUs", "SKUs" in b and "TAP-FRM-TER x1" in b)
 
 print("\n9. Order photos (private, admin only)")
 import io, uuid
@@ -190,7 +190,8 @@ check("+ New order saves a photo with the order", "Photo Buyer" in b and "1 phot
 
 print("\n10. Products: website products added in the admin")
 cat_json = json.loads((ROOT / "site/api/catalog.json").read_text(encoding="utf-8"))
-check("fridge magnet has no colour options", not next(p for p in cat_json["products"] if p["id"] == "trail-magnet").get("colours"))
+check("no product has colour options", not any(p.get("colours") for p in cat_json["products"]))
+check("a colour sent by an old cart is ignored", "Oak" not in req(f"/admin/order.php?id={oid}")[1])
 s, b, _ = req("/admin/products.php"); check("All products lists built-in website products", "All products" in b and "3D Trail Fridge Magnet" in b and "built in" in b)
 s, b, _ = req("/admin/products.php?add=1"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 check("Add product asks website or custom", 'value="website"' in b and 'value="custom"' in b)
@@ -251,7 +252,7 @@ s, b, _ = req("/admin/products.php"); token = re.search(r'name="csrf" value="([^
 s, b, _ = req("/admin/products.php", form={"csrf": token, "id": "0", "name": "Corporate Trek Trophy", "price": "2500", "category": "Awards", "description": "Walnut base", "personal": "1", "active": "1"})
 check("custom product added", "Corporate Trek Trophy" in b and "₹2,500" in b)
 check("custom product gets an automatic SKU", "TAP-CUS-AWA-001" in b)
-check("SKU guide explains the codes", "SKU guide" in b and "TAP-KEY-RTE-EMB" in b)
+check("SKU guide explains the codes", "SKU guide" in b and "TAP-KEY-RTE" in b)
 s, b, _ = req("/admin/products.php"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
 s, b, _ = req("/admin/products.php", form={"csrf": token, "id": "0", "name": "Clash", "price": "10", "sku": "tap-mag-trl", "active": "1"})
 check("duplicate SKU refused", "already used" in b)

@@ -258,18 +258,18 @@ if ($edit || $adding):
 
 <section class="card" style="margin-top:20px">
   <h2>SKU guide</h2>
-  <p class="muted">Every item in an order gets a SKU. Read it left to right: <b>TAP</b> (The Artful Products) · <b>category</b> · <b>product</b> · <b>colour</b>.
-    For example <span class="sku">TAP-FRM-TER-OAK</span> = Frame · Terrain Award Frame · Oak.</p>
+  <p class="muted">Every item in an order gets a SKU. Read it left to right: <b>TAP</b> (The Artful Products) · <b>category</b> · <b>product</b>.
+    For example <span class="sku">TAP-FRM-TER</span> = Frame · Terrain Award Frame. Orders from before 22 Dec 2026 can also end in a colour code, e.g. <span class="sku">-OAK</span>.</p>
   <div class="skugrid">
     <div><h3>Website products</h3>
       <?php foreach (all_products() as $p): ?>
-        <p><span class="sku"><?= e(product_sku($p)) ?></span> <?= e($p['name']) ?><br><small class="muted">colours: <?= e(implode(', ', array_map(fn($c) => product_sku($p, $c['name']), $p['colours'] ?? [])) ?: 'none') ?></small></p>
+        <p><span class="sku"><?= e(product_sku($p)) ?></span> <?= e($p['name']) ?><?php if (!empty($p['colours'])): ?><br><small class="muted">colours: <?= e(implode(', ', array_map(fn($c) => product_sku($p, $c['name']), $p['colours']))) ?></small><?php endif; ?></p>
       <?php endforeach; ?></div>
     <div><h3>Codes</h3>
       <?php $cols = []; foreach (all_products() as $p) foreach ($p['colours'] ?? [] as $c) if (!empty($c['code'])) $cols[$c['code']] = $c['name']; ksort($cols); ?>
       <p><b>Category</b><br><?php foreach ($cats as $c): ?><span class="sku"><?= e($c['code'] ?? '') ?></span> <?= e($c['name']) ?><br><?php endforeach; ?>
         <span class="sku">CUS</span> Custom product (admin only)<br><span class="sku">MISC</span> Miscellaneous: anything outside your products, typed into an order (older orders show ONEOFF)</p>
-      <p><b>Colour</b><br><?php foreach ($cols as $k => $v): ?><span class="sku"><?= e($k) ?></span> <?= e($v) ?><br><?php endforeach; ?></p>
+      <?php if ($cols): ?><p><b>Colour</b><br><?php foreach ($cols as $k => $v): ?><span class="sku"><?= e($k) ?></span> <?= e($v) ?><br><?php endforeach; ?></p><?php endif; ?>
       <p class="muted">Custom products: <span class="sku">TAP-CUS-AWA-003</span> = custom · first 3 letters of its category (Awards) · product number 3.
         Website products added here: <span class="sku">TAP-MAG-COA</span> = category · first 3 letters of the name.</p></div>
   </div>

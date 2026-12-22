@@ -72,7 +72,8 @@ window.SPORTS = [
   { id: "trekking", name: "Trekking" }
 ];
 
-/* code = the last part of a SKU (3 letters, unique) */
+/* Not used right now: no product has a colour choice (Soham, Dec 2026). Colour pickers and filters come back
+   only if a product gets a "colours" list. code = the last part of its SKU (3 letters, unique) */
 const COLOURS = {
   charcoal: { name: "Charcoal", hex: "#2B2A28", code: "CHR" }, white: { name: "Chalk", hex: "#F1EFEA", code: "CHK" },
   sand: { name: "Sand", hex: "#D8C6A5", code: "SND" }, orange: { name: "Ember", hex: "#EC683B", code: "EMB" },
@@ -83,7 +84,7 @@ const COLOURS = {
    PRODUCTS — copy a block to add a new one. Only id, sku, name, cat, price,
    short, desc are required. Everything else is optional:
      sku:      "TAP-<category code>-<3-letter product code>", e.g. "TAP-MAG-TRL".
-               The colour code is added per order line: TAP-MAG-TRL-CHR = Trail magnet, Charcoal.
+               A product with colours also gets the colour code: TAP-…-CHR.
                Custom (admin-only) products get TAP-CUS-<category>-<number>; miscellaneous items TAP-MISC.
      images:   ["assets/img/products/trail-magnet-1.jpg", …]  (real photos)
      colours:  [COLOURS.charcoal, …]       options: { label, values, extra, view }
@@ -97,7 +98,7 @@ window.PRODUCTS = [
   { id: "trail-magnet", sku: "TAP-MAG-TRL", name: "3D Trail Fridge Magnet", cat: "fridge-magnets", art: "magnet",
     price: 349,                          // PLACEHOLDER price
     best: true, personal: true,
-    sports: ["running", "cycling", "trekking"],          // no colour choice
+    sports: ["running", "cycling", "trekking"],
     options: { label: "Shape", values: ["Hexagon", "Round", "Square"], view: [0, 1, 2] },
     images: ["assets/img/products/trail-hex-1.jpg", "assets/img/products/trail-round-1.jpg", "assets/img/products/trail-square-1.jpg", "assets/img/products/trail-hex-2.jpg", "assets/img/products/trail-round-2.jpg", "assets/img/products/trail-square-2.jpg"],
     short: "Your route raised on real 3D terrain, with magnets on the back.",
@@ -117,7 +118,7 @@ window.PRODUCTS = [
   { id: "route-keychain", sku: "TAP-KEY-RTE", name: "3D Trail Keychain", cat: "keychains", art: "keychain",
     price: 299,                          // PLACEHOLDER price
     isNew: true, personal: true,
-    sports: ["running", "cycling", "trekking"], colours: [COLOURS.charcoal, COLOURS.orange, COLOURS.glow],
+    sports: ["running", "cycling", "trekking"],
     short: "Your route outline as a slim, tough keychain.",
     desc: "The outline of your route as a slim keychain tag, with the event name and date on the back. Steel ring included.",
     specs: ["Approx. 55 mm tall", "Tough, flexible print", "Steel split ring", "Dispatch in 3–5 working days"] },
@@ -143,7 +144,7 @@ window.PRODUCTS = [
   { id: "terrain-frame", sku: "TAP-FRM-TER", name: "Terrain Award Frame", cat: "frames", art: "frame",
     price: 3499,                         // PLACEHOLDER price
     best: true, featured: true, badge: "Made to order", personal: true,   // featured = the home-page spotlight
-    sports: ["running", "cycling", "trekking"], colours: [COLOURS.charcoal, COLOURS.oak, COLOURS.white],
+    sports: ["running", "cycling", "trekking"],
     images: ["assets/img/products/terrain-frame-1.jpg", "assets/img/products/terrain-frame-2.jpg", "assets/img/products/terrain-frame-3.jpg",
              "assets/img/products/terrain-frame-4.jpg", "assets/img/products/terrain-frame-5.jpg"],
     video: "assets/video/winner-frame.mp4",   // shown as the last item in the product gallery

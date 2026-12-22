@@ -107,8 +107,10 @@ if ($custom) {
 }
 $options .= '<optgroup label="Anything else"><option value="oneoff" data-price="">TAP-MISC · Miscellaneous (anything else)</option></optgroup>';
 
+$hasColours = (bool)array_filter($site, fn($p) => !empty($p['colours']));   // the Colour column shows only if some product has colours
 page_start('New order', 'new-order.php');
 ?>
+<?php if (!$hasColours): ?><style>.itemrow2 .colour { display: none; } @media (min-width: 761px) { .items-head, .itemrow2 { grid-template-columns: 2.2fr 70px 110px 2.4fr; } }</style><?php endif; ?>
 <h1>Add an order by hand</h1>
 <p class="muted">For expo-stall, WhatsApp, phone, corporate or any custom order. Items can be website products, your
   <a href="products.php">custom products</a> (never shown on the website), or <b>Miscellaneous</b> for anything outside your products
@@ -117,7 +119,7 @@ page_start('New order', 'new-order.php');
 <form method="post" class="card form" id="nf" enctype="multipart/form-data">
   <?= csrf_field() ?>
   <h2 class="full">Items</h2>
-  <div class="full items-head"><span>Product</span><span>Qty</span><span>Price each (₹)</span><span>Colour</span><span>Event / name / details</span></div>
+  <div class="full items-head"><span>Product</span><span>Qty</span><span>Price each (₹)</span><?php if ($hasColours): ?><span>Colour</span><?php endif; ?><span>Event / name / details</span></div>
   <div class="full" id="rows">
     <?php for ($i = 0; $i < 3; $i++): ?>
       <div class="itemrow2" data-i="<?= $i ?>">

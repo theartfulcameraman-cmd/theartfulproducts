@@ -30,7 +30,7 @@ Read this first when continuing on another computer or in a new Claude session. 
   Custom products (admin-only), Enquiries (archive/delete), CSV export.
   Orders list: **All** tab first and default; **To do** = every unshipped order, marked Paid / Not paid.
   Payment status **Advance paid**: enter the advance amount, balance due is shown live (new order + order detail).
-- **SKUs**: `TAP-<category>-<product>-<colour>` (e.g. `TAP-FRM-TER-OAK`), custom products `TAP-CUS-<cat>-<n>`,
+- **SKUs**: `TAP-<category>-<product>` (e.g. `TAP-FRM-TER`; no product has colour choices, older orders may end in a colour code), custom products `TAP-CUS-<cat>-<n>`,
   one-off items `TAP-ONEOFF`. Each product in `data.js` has a `sku` (3-letter codes); rules in `site/api/_lib.php`.
   Shown in admin, CSV export, product pages and Google product data.
 - **Instagram auto-posting** (free, Graph API): schedule posts in `social/queue.json` (image / carousel / reel,

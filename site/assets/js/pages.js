@@ -153,7 +153,7 @@
       ${liveSports().length ? `<details open><summary>Sport</summary>${liveSports().map(s => box("sports", s.id, s.name, P.filter(p => p.sports?.includes(s.id)).length, st.sports.has(s.id))).join("")}</details>` : ""}
       ${new Set(P.map(p => p.status)).size > 1 ? `<details open><summary>Availability</summary>${[["live", "In stock"], ["quote", "Bulk / on quote"], ["soon", "Coming soon"]].filter(([k]) => P.some(p => p.status === k)).map(([k, l]) => box("avail", k, l, P.filter(p => p.status === k).length)).join("")}</details>` : ""}
       <details open><summary>Price</summary><div class="range"><input type="range" min="0" max="${maxPrice}" step="100" value="${maxPrice}" data-max aria-label="Maximum price"><p>Up to <b data-maxl>${T().inr(maxPrice)}</b></p></div></details>
-      <details open><summary>Colour</summary><div class="sw-f">${colourNames.map(c => `<label title="${esc(c.name)}"><input type="checkbox" data-g="colours" value="${esc(c.name)}"><span style="--c:${c.hex}"></span></label>`).join("")}</div></details>
+      ${!colourNames.length ? "" : `<details open><summary>Colour</summary><div class="sw-f">${colourNames.map(c => `<label title="${esc(c.name)}"><input type="checkbox" data-g="colours" value="${esc(c.name)}"><span style="--c:${c.hex}"></span></label>`).join("")}</div></details>`}
       ${hasSale() ? `<label class="chk tog"><input type="checkbox" data-sale ${st.sale ? "checked" : ""}><span>On sale only</span></label>` : ""}
       <button class="btn ghost block" data-clear>Clear all filters</button>
       <button class="btn primary block only-m" data-fclose>Show results</button>`;
