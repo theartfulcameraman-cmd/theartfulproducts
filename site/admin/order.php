@@ -102,8 +102,11 @@ $phone = preg_replace('/\D/', '', $o['phone']);
 if (strlen($phone) === 10) $phone = '91' . $phone;
 $first = strtok($o['name'], ' ');
 $wa = fn($text) => 'https://wa.me/' . $phone . '?text=' . rawurlencode($text);
+[$needRoute, $needPhoto] = order_needs($o);
+$ask = $needPhoto && !$needRoute ? 'the photo you\'d like on your piece, in the best quality you have,'
+  : 'your route — a GPX file, a Strava/Garmin link, or the event name —' . ($needPhoto ? ' and the photo for your medal holder,' : '');
 $templates = [
-  'Ask for route' => "Hi $first! Thank you for your order {$o['order_no']} with The Artful Products. Please send us your route — a GPX file, a Strava/Garmin link, or the event name — and we'll prepare your preview.",
+  ($needPhoto ? ($needRoute ? 'Ask for route + photo' : 'Ask for photo') : 'Ask for route') => "Hi $first! Thank you for your order {$o['order_no']} with The Artful Products. Please send us $ask and we'll prepare your preview.",
   'Preview ready' => "Hi $first, here's the preview for your order {$o['order_no']}. Please reply \"Approved\" or tell us what to change.",
   'Shipped' => "Hi $first, your order {$o['order_no']} has shipped!" . ($o['tracking_url'] ? " Track it here: {$o['tracking_url']}" : ($o['tracking_no'] ? " Tracking number: {$o['tracking_no']} ({$o['courier']})" : '')),
 ];

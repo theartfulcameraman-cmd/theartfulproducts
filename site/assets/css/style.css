@@ -303,7 +303,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 @media (max-width: 760px) { .circles .track { grid-auto-columns: 84px; } .circ > span { width: 76px; height: 76px; } .circ b { font-size: .74rem; } }
 
 /* ---------- home: hero ---------- */
-.hero { position: relative; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 16/6.4; min-height: 420px; }
+.hero { position: relative; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 16/6.4; min-height: 420px; width: 100%; }
 .slide { position: absolute; inset: 0; background: var(--bg); display: grid; grid-template-columns: 1fr 1fr; align-items: center; opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s; background: var(--bg); }
 .slide.on { opacity: 1; visibility: visible; }
 .slide-art { position: absolute; inset: 0 0 0 40%; }
@@ -514,8 +514,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .sa-name { display: grid; margin-right: auto; font-size: .9rem; min-width: 0; }
 .sa-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) {
-  .pdp { grid-template-columns: 1fr; gap: 24px; }
-  .gal { position: static; grid-template-columns: 1fr; }
+  .pdp { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .buy .row { gap: 8px; }
+  .buy .row .btn.grow { padding-inline: 10px; min-width: 0; }
+  .buy .row .qty button { width: 34px; }
+  .gal { position: static; grid-template-columns: minmax(0, 1fr); }
   .thumbs { grid-template-columns: repeat(4, 1fr); order: 2; }
   .sa-img { display: none; }
 }

@@ -17,14 +17,14 @@
      Sections show themselves only when there is content for them,
      so the page stays clean with a small catalogue and fills out as it grows. */
   function home() {
-    const { $, $$, art, card, esc, byId, img, priceHtml, stars, seedOf, buyBox, wireBuyBox, carousels, liveCats, liveSports, isBig, featured } = T();
+    const { $, $$, art, card, esc, byId, img, catImg, priceHtml, stars, seedOf, buyBox, wireBuyBox, carousels, liveCats, liveSports, isBig, featured } = T();
     const live = liveCats(), hide = sel => $(sel)?.remove();
 
     // category circles — only worth showing with 3+ categories
     if (S.showCategoryIcons && live.length >= 3) {
       $("#circles").innerHTML = `<div class="circ-row">` +
         `<a class="circ" href="shop.html"><span class="txt">All</span><b>All products</b></a>` +
-        live.map(c => `<a class="circ" href="shop.html?cat=${c.id}"><span>${art(c.art, "#2B2A28", seedOf(c.id))}</span><b>${c.name}</b></a>`).join("") +
+        live.map(c => `<a class="circ" href="shop.html?cat=${c.id}"><span>${catImg(c)}</span><b>${c.name}</b></a>`).join("") +
         `<a class="circ" href="organisers.html"><span>${art("trophy", "#5A3E2B", 12)}</span><b>For Organisers</b></a></div>`;
     } else hide("#circles-sec");
 
@@ -81,7 +81,7 @@
     // shop by category tiles — once there are 4+ categories
     if (live.length >= 4) {
       $("#catgrid").innerHTML = live.map(c => { const n = P.filter(p => p.cat === c.id).length; return `
-        <a class="ctile" href="shop.html?cat=${c.id}"><span class="ct-img">${art(c.art, "#2B2A28", seedOf(c.id) + 3)}</span><span class="ct-txt"><b>${c.name}</b><small>${n} product${n === 1 ? "" : "s"}</small></span></a>`; }).join("");
+        <a class="ctile" href="shop.html?cat=${c.id}"><span class="ct-img">${catImg(c, 3)}</span><span class="ct-txt"><b>${c.name}</b><small>${n} product${n === 1 ? "" : "s"}</small></span></a>`; }).join("");
     } else hide("#catgrid-sec");
 
     // favourite product spotlight
@@ -93,12 +93,12 @@
     document.addEventListener("colour:change", e => { if (e.detail.id === fp.id) $("#spot-img").innerHTML = img(fp, 0, e.detail.hex); });
 
     // lookbook — hotspots for whichever of these products exist
-    const spots = [{ id: "terrain-frame", x: 30, y: 36, sx: 140, sy: 60, w: 330 }, { id: "medal-holder", x: 70, y: 30, sx: 560, sy: 40, w: 300 }, { id: "trail-magnet", x: 73, y: 64, sx: 640, sy: 290, w: 170 }, { id: "route-keychain", x: 36, y: 80, sx: 270, sy: 420, w: 150 }].filter(s => byId(s.id));
+    const spots = [{ id: "terrain-frame", x: 30, y: 36, sx: 140, sy: 60, w: 330 }, { id: "medal-holder-trail", x: 73, y: 20, sx: 588, sy: 0, w: 290 }, { id: "trail-magnet", x: 73, y: 64, sx: 640, sy: 290, w: 170 }, { id: "route-keychain", x: 36, y: 80, sx: 270, sy: 420, w: 150 }].filter(s => byId(s.id));
     if (spots.length >= 2) {
       $("#lookbook").innerHTML = `<div class="lb-scene">${lookScene(spots)}${spots.map(s => { const p = byId(s.id); return `
           <div class="hs" style="left:${s.x}%;top:${s.y}%"><button aria-label="Show ${esc(p.name)}" aria-expanded="false">+</button>
             <a class="hot-card ${s.x > 55 ? "l" : ""}" href="${T().purl(p)}"><span>${img(p)}</span><span><b>${esc(p.name)}</b>${priceHtml(p)}</span></a></div>`; }).join("")}</div>
-        <div class="lb-txt"><span class="kick">Shop the wall</span><h2>A home for everything you've earned</h2><p class="muted">A frame for the big one, a rack for the rest, and your routes on the fridge. Tap the dots to shop.</p><a class="btn primary" href="shop.html">Shop all products</a></div>`;
+        <div class="lb-txt"><span class="kick">Shop the wall</span><h2>A home for everything you've earned</h2><p class="muted">A frame for the big one, a holder for your medal, and your routes on the fridge. Tap the dots to shop.</p><a class="btn primary" href="shop.html">Shop all products</a></div>`;
       $("#lookbook").addEventListener("click", e => { const b = e.target.closest(".hs > button"); if (!b) return; const h = b.parentElement, on = !h.classList.contains("on"); $$("#lookbook .hs").forEach(x => { x.classList.remove("on"); $("button", x).setAttribute("aria-expanded", "false"); }); if (on) { h.classList.add("on"); b.setAttribute("aria-expanded", "true"); } });
     } else hide("#lookbook-sec");
 
@@ -236,7 +236,7 @@
       </div>
       <div class="ptabs" id="tabs">
         <div class="tab-nav" role="tablist">${["Description", "Specifications", "Shipping & returns", ...(p.reviews ? ["Reviews"] : [])].map((t, i) => `<button class="${i ? "" : "on"}" data-pt="${i}" role="tab">${t}</button>`).join("")}</div>
-        <div class="pt on"><p>${esc(p.desc)}</p>${p.personal ? `<h3>How personalisation works</h3><ol><li>Add your event, date, name and time when ordering.</li><li>We message you on WhatsApp for your GPX file or Strava link.</li><li>You approve a digital preview, then we print.</li></ol>` : ""}</div>
+        <div class="pt on"><p>${esc(p.desc)}</p>${p.personal ? `<h3>How personalisation works</h3><ol><li>Add your event, date, name and time when ordering.</li><li>We message you on WhatsApp for your GPX file or Strava link${p.options?.values.some(v => /photo/i.test(v)) ? ", or your photo if you chose one" : ""}.</li><li>You approve a digital preview, then we print.</li></ol>` : ""}</div>
         <div class="pt"><ul class="spec">${p.specs.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
         <div class="pt"><p>Ready-made items dispatch in ${d0}–${d1} working days; personalised pieces take longer (see specifications). Free shipping across India on orders above ${inr(S.freeShippingAbove)}, otherwise ${inr(S.shippingFlat)}.</p><p>If your piece arrives damaged, send us a photo within 48 hours and we'll reprint it free. Personalised items can't be returned.</p></div>
         ${p.reviews ? `<div class="pt"><p class="muted">Rated ${p.rating} / 5 from ${p.reviews} reviews.</p></div>` : ""}
@@ -250,6 +250,8 @@
     main.addEventListener("mouseleave", () => main.classList.remove("zoom"));
     document.addEventListener("colour:change", e => { if (e.detail.id === p.id && e.detail.hex !== hex) { hex = e.detail.hex; show(); } });
     document.addEventListener("colour:change", e => { const c = e.detail.id === p.id && p.sku && p.colours?.find(x => x.hex === e.detail.hex), el = $("[data-sku]"); if (c && el) el.textContent = p.sku + (c.code ? "-" + c.code : ""); });
+    let optView = 0;   // picking a shape shows the photo of that shape
+    document.addEventListener("opt:change", e => { if (e.detail.id !== p.id || e.detail.view === optView) return; view = optView = e.detail.view; show(); });
     wireBuyBox($("#pdp"), p);
 
     // tabs

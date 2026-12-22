@@ -3,8 +3,8 @@ footer and scripts; only the <main> body differs. Run: python build_pages.py"""
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-DESC = ("3D-printed keepsakes of the routes you ride, run and trek: magnets, keychains, "
-        "medal racks and terrain award frames. Made in Pune, shipped across India.")
+DESC = ("3D-printed keepsakes of the routes you ride, run and trek: magnets, paperweights, keychains, "
+        "medal holders and terrain award frames. Made in Pune, shipped across India.")
 
 SHELL = """<!doctype html>
 <html lang="en">
@@ -203,8 +203,9 @@ PAGES = {
     <label class="fld">Expected participants<input name="count" inputmode="numeric" placeholder="e.g. 1500"></label>
     <fieldset class="full"><legend>Interested in</legend>
       <label class="chk"><input type="checkbox" name="want" value="3D Trail Fridge Magnets"><span>3D Trail Fridge Magnets</span></label>
+      <label class="chk"><input type="checkbox" name="want" value="3D Trail Paperweights"><span>3D Trail Paperweights</span></label>
       <label class="chk"><input type="checkbox" name="want" value="3D Trail Keychains"><span>3D Trail Keychains</span></label>
-      <label class="chk"><input type="checkbox" name="want" value="Ridge Medal Holders"><span>Ridge Medal Holders</span></label>
+      <label class="chk"><input type="checkbox" name="want" value="Medal Holders"><span>Medal Holders</span></label>
       <label class="chk"><input type="checkbox" name="want" value="Terrain Award Frames"><span>Terrain Award Frames</span></label>
       <label class="chk"><input type="checkbox" name="want" value="Custom / not sure yet"><span>Custom / not sure yet</span></label>
     </fieldset>
@@ -312,7 +313,7 @@ h1{{font-size:62px;line-height:1.04;letter-spacing:-.03em;margin:12px 0 18px}}p{
               if (!p) { document.getElementById('art').innerHTML = T.art('frame', '#2B2A28', 5, 0, '#F4F2EE').replace('PLACEHOLDER', '');
                 document.getElementById('k').textContent = '3D-printed in Pune';
                 document.getElementById('h').textContent = 'The route you earned, made real.';
-                document.getElementById('p').textContent = 'Magnets, keychains, medal racks and terrain frames made from your ride, run or trek.'; return; }
+                document.getElementById('p').textContent = 'Magnets, paperweights, medal holders and terrain frames made from your ride, run or trek.'; return; }
               const imgs = p.images || [];
               document.getElementById('art').innerHTML = imgs.length ? '<img src="../site/' + imgs[0] + '">' : T.art(p.art, (p.colours && p.colours[0] && p.colours[0].hex) || '#2B2A28', T.seedOf(p.id), 0, '#F4F2EE').replace('PLACEHOLDER', '');
               const cat = (window.CATEGORIES.find(c => c.id === p.cat) || {}).name || '';

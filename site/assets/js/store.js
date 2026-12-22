@@ -111,6 +111,12 @@
         for (let i = 0; i < 6; i++) { const x = 85 + i * 46, c = ["#D4A63A", "#B7B7B7", "#C47A3E"][i % 3], rib = ["#2F7F86", "#EC683B", "#2F5D50", "#5B4B8A"][i % 4];
           g += `<path d="M${x - 7} 215 L${x - 4} ${260 + (i % 2) * 18} M${x + 7} 215 L${x + 4} ${260 + (i % 2) * 18}" stroke="${rib}" stroke-width="7"/><circle cx="${x}" cy="${276 + (i % 2) * 18}" r="18" fill="${c}"/>`; }
         break; }
+      case "hexholder": {   // two stacked hexagons: the trail on top, the open medal holder below
+        const hx = (cx, cy, k) => [...Array(6).keys()].map(i => (cx + Math.cos(i * Math.PI / 3) * k).toFixed(1) + "," + (cy + Math.sin(i * Math.PI / 3) * k).toFixed(1)).join(" ");
+        g = `<polygon points="${hx(207, 142, 76)}" fill="${shade(hex, -25)}"/><polygon points="${hx(200, 135, 76)}" fill="${hex}"/>
+          <polygon points="${hx(200, 135, 58)}" fill="#E7E1D6"/>${contours(r, 200, 135, 44, 40, 5, "#2B2A28", 0.3)}
+          <path d="${routePath(r, 160, 110, 80, 50, 8)}" fill="none" stroke="#EC683B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="${hx(200, 267, 69)}" fill="none" stroke="${hex}" stroke-width="13"/>`; break; }
       case "trophy":
         g = `<rect x="125" y="285" width="150" height="40" rx="4" fill="${shade(hex, -25)}"/><rect x="125" y="280" width="150" height="38" rx="4" fill="${hex}"/>
           <rect x="165" y="292" width="70" height="14" rx="2" fill="#D4A63A"/>
@@ -153,6 +159,12 @@
   function img(p, view = 0, hex) {
     if (p.images?.length) return `<img src="${esc(p.images[view % p.images.length])}" alt="${esc(p.name)}" loading="lazy">`;
     return art(p.art, hex || p.colours?.[0]?.hex, seedOf(p.id), view);
+  }
+
+  // category picture: the first real photo in that category, else its drawing
+  function catImg(c, seed = 0) {
+    const p = window.PRODUCTS.find(x => x.cat === c.id && x.images?.length);
+    return p ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : art(c.art, "#2B2A28", seedOf(c.id) + seed);
   }
 
   /* ---------------- pricing ---------------- */
@@ -230,7 +242,7 @@
     const page = document.body.dataset.page;
     const live = liveCats(), fp = featured();
     const megaCats = `<div class="mega"><div class="wrap mega-in">
-        <div class="mega-cols">${live.map(c => `<a class="mega-cat" href="shop.html?cat=${c.id}"><span class="mc-img">${art(c.art, "#2B2A28", seedOf(c.id))}</span><span><b>${c.name}</b><small>${esc(c.blurb)}</small></span></a>`).join("")}</div>
+        <div class="mega-cols">${live.map(c => `<a class="mega-cat" href="shop.html?cat=${c.id}"><span class="mc-img">${catImg(c)}</span><span><b>${c.name}</b><small>${esc(c.blurb)}</small></span></a>`).join("")}</div>
         <a class="mega-promo" href="${purl(fp)}"><span class="mp-img">${img(fp)}</span><span class="mp-txt"><small>Customer favourite</small><b>${esc(fp.name)}</b><u>Shop now</u></span></a>
       </div></div>`;
     const megaSport = `<div class="mega sm"><div class="wrap mega-list">${liveSports().map(s => `<a href="shop.html?sport=${s.id}">${s.name}</a>`).join("")}<a href="shop.html">All products →</a></div></div>`;
@@ -245,7 +257,7 @@
         <a class="logo" href="index.html"><img src="assets/img/logo-main.svg" alt="${S.name}" width="362" height="34"></a>
         <form class="search" action="shop.html" role="search">
           <label class="sel"><span class="sr">Category</span><select name="cat"><option value="">All categories</option>${live.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select>${icon.chev}</label>
-          <input name="q" type="search" placeholder="Search magnets, frames, medal racks…" autocomplete="off" aria-label="Search products">
+          <input name="q" type="search" placeholder="Search magnets, frames, medal holders…" autocomplete="off" aria-label="Search products">
           <button aria-label="Search">${icon.search}</button>
           <div class="sresults" hidden></div>
         </form>
@@ -259,7 +271,7 @@
       <nav class="hnav" aria-label="Main"><div class="wrap hnav-in">
         <div class="ni has"><a href="shop.html" ${page === "shop" ? 'aria-current="page"' : ""}>Shop all ${icon.chev}</a>${megaCats}</div>
         ${isBig() ? `<div class="ni has"><a href="shop.html">Shop by Sport ${icon.chev}</a>${megaSport}</div>` : ""}
-        ${live.slice(0, 4).map(c => `<div class="ni"><a href="shop.html?cat=${c.id}">${c.name}</a></div>`).join("")}
+        ${live.slice(0, 5).map(c => `<div class="ni"><a href="shop.html?cat=${c.id}">${c.name}</a></div>`).join("")}
         <div class="ni"><a href="organisers.html" ${page === "org" ? 'aria-current="page"' : ""}>For Organisers</a></div>        ${hasSale() ? `<div class="ni"><a class="hot" href="shop.html?sale=1">On Sale</a></div>` : ""}
       </div></nav>`;
 
@@ -350,7 +362,7 @@
     return `<form class="buy" data-buy>
       ${p.colours?.length ? `<fieldset class="sw"><legend>Colour: <b data-cname>${esc(p.colours[0].name)}</b></legend>${p.colours.map((s, i) => `<label><input type="radio" name="colour" value="${i}" ${i ? "" : "checked"}><span style="--c:${s.hex}" title="${esc(s.name)}"></span></label>`).join("")}</fieldset>` : ""}
       ${p.options ? `<label class="fld">${esc(p.options.label)}<select name="opt">${p.options.values.map((v, i) => `<option value="${i}">${esc(v)}</option>`).join("")}</select></label>` : ""}
-      ${p.personal && ctx !== "qv" ? `<label class="fld">Your event &amp; details <small class="muted">— we'll ask for the GPX / Strava link on WhatsApp</small><textarea name="note" rows="2" placeholder="e.g. Pune Half Marathon 2026 · Your name · 1:52:30"></textarea></label>` : ""}
+      ${p.personal && ctx !== "qv" ? `<label class="fld">Your event &amp; details <small class="muted">— we'll ask for the GPX / Strava link${p.options?.values.some(v => /photo/i.test(v)) ? " or your photo" : ""} on WhatsApp</small><textarea name="note" rows="2" placeholder="e.g. Pune Half Marathon 2026 · Your name · 1:52:30"></textarea></label>` : ""}
       ${p.tiers && ctx !== "qv" ? `<div class="tiers"><p>Buy more, pay less</p><div>${p.tiers.map(t => `<span data-tier="${t.min}"><small>${t.min}+ pcs</small><b>${inr(t.price)}</b></span>`).join("")}</div></div>` : ""}
       <div class="row"><div class="qty"><button type="button" data-q="-1" aria-label="Fewer">−</button><input name="qty" value="1" inputmode="numeric" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div>
         <button class="btn primary grow" type="submit">Add to cart · <span data-total>${inr(unit(p))}</span></button>
@@ -367,6 +379,7 @@
       const q = Math.max(1, parseInt(f.qty.value) || 1), oi = +(f.opt?.value || 0), ci = +(f.colour?.value || 0);
       $("[data-total]", f).textContent = inr(unit(p, q, oi) * q);
       if (p.colours?.length) { $("[data-cname]", f).textContent = p.colours[ci].name; document.dispatchEvent(new CustomEvent("colour:change", { detail: { id: p.id, hex: p.colours[ci].hex } })); }
+      if (p.options?.view && f.opt) document.dispatchEvent(new CustomEvent("opt:change", { detail: { id: p.id, view: p.options.view[oi] || 0 } }));
       $$("[data-tier]", f).forEach(t => t.classList.toggle("on", +t.dataset.tier === Math.max(...p.tiers.filter(x => q >= x.min).map(x => x.min))));
     };
     f.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) { f.qty.value = Math.max(1, (parseInt(f.qty.value) || 1) + +b.dataset.q); sync(); } });
@@ -455,7 +468,7 @@
   });
 
   /* ---------------- boot ---------------- */
-  window.TAP = { $, $$, inr, esc, param, byId, cat, liveCats, liveSports, hasSale, isBig, featured, store, icon, art, img, unit, purl, priceHtml, stars, Cart, Wish, Recent, card, toast, open, closeAll, buyBox, wireBuyBox, carousels, seedOf };
+  window.TAP = { $, $$, inr, esc, param, byId, cat, liveCats, liveSports, hasSale, isBig, featured, store, icon, art, img, catImg, unit, purl, priceHtml, stars, Cart, Wish, Recent, card, toast, open, closeAll, buyBox, wireBuyBox, carousels, seedOf };
   document.addEventListener("DOMContentLoaded", () => {
     header(); footer(); cartDrawer(); popup(); refreshCounts();
     const fn = window.TAP_PAGES?.[document.body.dataset.page]; if (fn) fn();

@@ -40,11 +40,11 @@ customer = {"name": "Test Runner", "phone": "9876543210", "email": "runner@examp
 mails_before = len(list(MAIL.glob("*.html"))) if MAIL.exists() else 0
 
 print("\n1. Pricing on the server matches the website")
-# expected totals from site/assets/js/pricing.js rules (magnet 349, keychain 299, holder 1499; free ship >= 1799, else 79; wrap 49)
+# expected totals from site/assets/js/pricing.js rules (magnet 349, keychain 299, trail holder 1499; free ship >= 1799, else 79; wrap 49)
 cases = [
     ([{"id": "trail-magnet", "qty": 1}], {}, 349 + 79),
     ([{"id": "route-keychain", "qty": 1}], {"wrap": True}, 299 + 79 + 49),
-    ([{"id": "trail-magnet", "qty": 2}, {"id": "medal-holder", "qty": 1}], {}, 2197),
+    ([{"id": "trail-magnet", "qty": 2}, {"id": "medal-holder-trail", "qty": 1}], {}, 2197),
     ([{"id": "trail-magnet", "qty": -4, "price": 1}], {}, 349 + 79),   # bad qty clamped, sent price ignored
 ]
 for items, opts, expected in cases:
@@ -219,6 +219,19 @@ t2 = re.search(r'name="csrf" value="([^"]+)"', req("/admin/products.php")[1]).gr
 s, b, _ = req("/admin/products.php", form={"csrf": t2, "id": web_id, "action": "archive"})
 s, js_out, _ = req("/api/products.php"); check("archived website product leaves the shop", "Trail Coaster" not in js_out)
 s, r = js("/api/create-order.php", {"items": [{"id": "trail-coaster", "qty": 1}], "customer": customer}); check("archived product can't be bought", s == 400, r)
+# shapes, and the medal holder's trail / photo choice
+byid = {p["id"]: p for p in cat_json["products"]}
+check("magnet and paperweight come in three shapes", all(sorted(byid[i]["options"]["values"]) == ["Hexagon", "Round", "Square"] for i in ("trail-magnet", "trail-paperweight")))
+check("every product photo exists", all((ROOT / "site" / f).exists() for p in cat_json["products"] for f in p.get("images", [])))
+s, b, _ = req("/admin/new-order.php"); token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)
+def by_hand(opt, pid="medal-holder-trail"):
+    return req("/admin/new-order.php", form={"csrf": token, "item[0][id]": pid, "item[0][qty]": "1", "item[0][opt]": opt, "name": "Holder Buyer", "phone": "9000055555", "payment_status": "paid", "method": "UPI", "ship": "0"})[1]
+b = by_hand("1"); check("+ New order saves the photo choice and asks for a photo", "My photo" in b and "Ask for photo" in b and "TAP-MED-TRL" in b, b[:300])
+oid_p = re.search(r'emails\.php\?[^"]*order=(\d+)', b).group(1)
+s, m, _ = req(f"/admin/emails.php?type=confirm&order={oid_p}"); check("photo order email asks for the photo, not a route", "Send photo on WhatsApp" in m and "send us your route" not in m)
+b = by_hand("0"); check("trail holder still asks for the route", "My 3D trail" in b and "Ask for route" in b)
+b = by_hand("2", "trail-paperweight"); check("paperweight order keeps its shape", "Round" in b and "TAP-PWT-TRL" in b)
+s, r = js("/api/create-order.php", {"items": [{"id": "medal-holder", "qty": 1}], "customer": customer}); check("white medal holder can be bought online (999 + 79)", s == 200 and r.get("amount") == 1078 * 100, (s, r))
 # past orders recorded afterwards
 s, b, _ = req("/admin/new-order.php"); check("+ New order has an order date, today by default", 'name="order_date" type="date"' in b)
 token = re.search(r'name="csrf" value="([^"]+)"', b).group(1)

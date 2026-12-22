@@ -35,7 +35,7 @@ SHIPPING = doc("Shipping policy",
 <p>We currently ship to all serviceable PIN codes in India. {ph("[We do not ship outside India yet. / We ship to: …]")}</p>
 <h2>When your order ships</h2>
 <ul>
-  <li><b>Ready-made items</b> (magnets, keychains, medal holders): dispatched within {ph("3–5")} working days.</li>
+  <li><b>Ready-made items</b> (magnets, paperweights, keychains, medal holders): dispatched within {ph("3–5")} working days.</li>
   <li><b>Personalised items</b> (route keepsakes and frames): dispatched within {ph("7–10")} working days <b>after you approve the digital preview</b> we send you.</li>
   <li><b>Bulk and event orders:</b> lead time is agreed in your quote.</li>
 </ul>
@@ -135,7 +135,7 @@ ABOUT = f"""
   <div>
     <h2>Why route keepsakes?</h2>
     <p>A finisher medal says you were there. Your route says what it took. Every ride, run and trek has a shape — the switchbacks, the long flat, the last hill before the finish — and we think that shape deserves more than a screenshot in an app.</p>
-    <p>So we rebuild it. We take the real terrain and your own GPS track, print it in layers, and finish each piece by hand: a magnet for the fridge, a keychain for every day, a rack for the medals, a frame for the one that mattered most.</p>
+    <p>So we rebuild it. We take the real terrain and your own GPS track, print it in layers, and finish each piece by hand: a magnet for the fridge, a keychain for every day, a holder for the medal, a frame for the one that mattered most.</p>
   </div>
   <div>
     <h2>How we work</h2>

@@ -421,14 +421,27 @@ function email_items_table(array $o): string {
     . '<tr><td colspan="2" style="padding:10px 0;font-weight:bold;border-top:2px solid #111">Total</td><td style="padding:10px 0;text-align:right;font-weight:bold;border-top:2px solid #111">' . inr($o['total']) . '</td></tr></table>';
 }
 
+/* What we still need from the customer for personalised items: [route?, photo?].
+   A line whose chosen option mentions "photo" (e.g. the medal holder's "My photo") needs a photo instead of a route. */
+function order_needs(array $o): array {
+  $route = $photo = false;
+  foreach (order_items($o) as $l) {
+    if (empty($l['personal'])) continue;
+    if (stripos((string)($l['opt'] ?? ''), 'photo') !== false) $photo = true; else $route = true;
+  }
+  return [$route, $photo];
+}
+
 /* Each customer email has a builder returning [subject, html] (used for sending AND for the admin preview). */
 function build_order_confirmation(array $o): array {
-  $personal = array_filter(order_items($o), fn($l) => !empty($l['personal']));
+  [$route, $photo] = order_needs($o);
+  $what = $route && $photo ? 'route and photo' : ($photo ? 'photo' : 'route');
   $waNum = cfg('whatsapp') ?: (catalog()['site']['whatsapp'] ?? '');
-  $wa = $waNum ? 'https://wa.me/' . $waNum . '?text=' . rawurlencode('Hi! My order ' . $o['order_no'] . ' — here is my route file:') : '';
+  $wa = $waNum ? 'https://wa.me/' . $waNum . '?text=' . rawurlencode('Hi! My order ' . $o['order_no'] . ' — here is my ' . ($route && $photo ? 'route file and photo' : ($photo ? 'photo' : 'route file')) . ':') : '';
   $body = '<p>Hi ' . e(strtok($o['name'], ' ')) . ', thank you for your order! Your order number is <b>' . e($o['order_no']) . '</b>.</p>'
-    . ($personal ? '<p style="background:#FFF6D6;padding:12px 14px;border-radius:8px"><b>Next step:</b> send us your route — a GPX file, a Strava/Garmin link, or just the event name. We\'ll send you a digital preview to approve before we print.'
-      . ($wa ? '<br><a href="' . e($wa) . '" style="display:inline-block;margin-top:10px;background:#111;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Send route on WhatsApp</a>' : '') . '</p>' : '')
+    . ($route || $photo ? '<p style="background:#FFF6D6;padding:12px 14px;border-radius:8px"><b>Next step:</b> '
+      . ($route ? 'send us your route — a GPX file, a Strava/Garmin link, or just the event name.' . ($photo ? ' Please also send the photo you\'d like on your medal holder.' : '') : 'send us the photo you\'d like on your piece, in the best quality you have.') . ' We\'ll send you a digital preview to approve before we print.'
+      . ($wa ? '<br><a href="' . e($wa) . '" style="display:inline-block;margin-top:10px;background:#111;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Send ' . $what . ' on WhatsApp</a>' : '') . '</p>' : '')
     . email_items_table($o)
     . '<p style="margin-top:18px;font-size:14px"><b>Delivering to</b><br>' . e($o['name']) . '<br>' . nl2br(e($o['address'])) . ', ' . e($o['city']) . ' ' . e($o['pin']) . '<br>' . e($o['phone']) . '</p>'
     . '<p style="font-size:14px;color:#555">We\'ll email you the tracking link as soon as your order ships. You can also follow your order any time in '

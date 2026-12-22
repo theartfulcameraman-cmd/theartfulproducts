@@ -57,12 +57,13 @@ window.SITE = {
 };
 
 /* Categories. "art" picks the placeholder drawing used until you add a photo
-   (magnet, keychain, holder, frame, coaster, print, trophy, ornament, lamp, …). */
+   (magnet, keychain, hexholder, holder, frame, coaster, print, trophy, ornament, lamp, …). */
 window.CATEGORIES = [
   { id: "fridge-magnets",  code: "MAG", name: "3D Trail Fridge Magnets", art: "magnet",   blurb: "The ride, run or trek you finished, raised in 3D on your fridge." },
-  { id: "keychains",       code: "KEY", name: "3D Trail Keychains",      art: "keychain", blurb: "Your route outline, carried every day." },
-  { id: "frames",          code: "FRM", name: "Terrain Frames",  art: "frame",  blurb: "Your route in 3D terrain, framed next to your medal." },
-  { id: "medal-display",   code: "MED", name: "Medal Display",   art: "holder", blurb: "Ridge-line racks for every medal you've earned." }
+  { id: "paperweights",    code: "PWT", name: "3D Trail Paperweights",   art: "magnet",   blurb: "The same 3D trail, made for your desk." },
+  { id: "medal-display",   code: "MED", name: "Medal Holders",           art: "hexholder", blurb: "A place for your medal: plain white, or with your trail or photo on top." },
+  { id: "frames",          code: "FRM", name: "Terrain Frames",          art: "frame",    blurb: "Your route in 3D terrain, framed next to your medal." },
+  { id: "keychains",       code: "KEY", name: "3D Trail Keychains",      art: "keychain", blurb: "Your route outline, carried every day." }
 ];
 
 window.SPORTS = [
@@ -85,19 +86,33 @@ const COLOURS = {
                The colour code is added per order line: TAP-MAG-TRL-CHR = Trail magnet, Charcoal.
                Custom (admin-only) products get TAP-CUS-<category>-<number>; miscellaneous items TAP-MISC.
      images:   ["assets/img/products/trail-magnet-1.jpg", …]  (real photos)
-     colours:  [COLOURS.charcoal, …]       options: { label, values, extra }
+     colours:  [COLOURS.charcoal, …]       options: { label, values, extra, view }
+               (extra: ₹ added per choice; view: which photo number to show per choice, from 0)
      personal: true  → shows the "your event & details" box
      isNew / best / featured / badge / compareAt / rating / reviews / stock / tiers
      status:   "live" (default) · "soon" (notify me) · "quote" (bulk only)
    ------------------------------------------------------------------ */
 window.PRODUCTS = [
+  // Photos of the trail pieces and medal holders are temporary (Dec 2026): replace the files, keep the names.
   { id: "trail-magnet", sku: "TAP-MAG-TRL", name: "3D Trail Fridge Magnet", cat: "fridge-magnets", art: "magnet",
     price: 349,                          // PLACEHOLDER price
     best: true, personal: true,
     sports: ["running", "cycling", "trekking"],          // no colour choice
-    short: "Your route raised on real terrain, on a strong magnet.",
-    desc: "A palm-sized relief of the terrain you covered, with your route raised on top in a contrasting colour. Backed with a strong magnet.",
-    specs: ["Approx. 70 × 50 mm", "Two-colour 3D print", "Strong magnet backing", "Dispatch in 3–5 working days"] },
+    options: { label: "Shape", values: ["Hexagon", "Round", "Square"], view: [0, 1, 2] },
+    images: ["assets/img/products/trail-hex-1.jpg", "assets/img/products/trail-round-1.jpg", "assets/img/products/trail-square-1.jpg", "assets/img/products/trail-hex-2.jpg", "assets/img/products/trail-round-2.jpg", "assets/img/products/trail-square-2.jpg"],
+    short: "Your route raised on real 3D terrain, with magnets on the back.",
+    desc: "The terrain you covered, printed in 3D with your route raised on top and rivers and lakes picked out in blue. The event name, distance, elevation and your finish time go around the edge. Magnets on the back hold it to your fridge.",
+    specs: ["Hexagon, round or square", "Multi-colour 3D print", "Event, distance, elevation and time on the border", "Magnets on the back", "Dispatch in 3–5 working days"] },
+
+  { id: "trail-paperweight", sku: "TAP-PWT-TRL", name: "3D Trail Paperweight", cat: "paperweights", art: "magnet",
+    price: 349,                          // PLACEHOLDER price
+    isNew: true, personal: true,
+    sports: ["running", "cycling", "trekking"],
+    options: { label: "Shape", values: ["Square", "Hexagon", "Round"], view: [0, 1, 2] },
+    images: ["assets/img/products/trail-square-2.jpg", "assets/img/products/trail-hex-2.jpg", "assets/img/products/trail-round-2.jpg", "assets/img/products/trail-square-1.jpg", "assets/img/products/trail-hex-1.jpg", "assets/img/products/trail-round-1.jpg"],
+    short: "Your route raised on real 3D terrain, for your desk.",
+    desc: "The same piece as our 3D trail fridge magnet, made for your desk: the terrain you covered with your route raised on top, and the event name, distance, elevation and your finish time around the edge. No magnets.",
+    specs: ["Square, hexagon or round", "Multi-colour 3D print", "Event, distance, elevation and time on the border", "Dispatch in 3–5 working days"] },
 
   { id: "route-keychain", sku: "TAP-KEY-RTE", name: "3D Trail Keychain", cat: "keychains", art: "keychain",
     price: 299,                          // PLACEHOLDER price
@@ -107,13 +122,23 @@ window.PRODUCTS = [
     desc: "The outline of your route as a slim keychain tag, with the event name and date on the back. Steel ring included.",
     specs: ["Approx. 55 mm tall", "Tough, flexible print", "Steel split ring", "Dispatch in 3–5 working days"] },
 
-  { id: "medal-holder", sku: "TAP-MED-RDG", name: "Ridge Medal Holder", cat: "medal-display", art: "holder",
+  { id: "medal-holder-trail", sku: "TAP-MED-TRL", name: "3D Trail Medal Holder", cat: "medal-display", art: "hexholder",
     price: 1499,                         // PLACEHOLDER price
-    best: true,
-    sports: ["running", "cycling", "trekking"], colours: [COLOURS.charcoal, COLOURS.stone, COLOURS.orange],
-    short: "A wall rack shaped like a ridge line, for all your medals.",
-    desc: "A wall hanger shaped like an elevation profile, with hooks for your medals. Wall plugs and screws included.",
-    specs: ["Approx. 400 × 90 mm", "Steel hooks", "Holds up to 12 medals", "Dispatch in 3–5 working days"] },
+    best: true, personal: true,
+    sports: ["running", "cycling", "trekking"],
+    options: { label: "On top", values: ["My 3D trail", "My photo"] },
+    images: ["assets/img/products/medal-holder-trail-1.jpg", "assets/img/products/medal-holder-trail-2.jpg"],
+    short: "A hexagon medal holder with your 3D trail, or your photo, on top.",
+    desc: "A holder for your finisher medal, topped with the route you earned it on: 3D terrain with your trail raised on it, and the event name, distance, elevation and time around the edge. Prefer a picture? Choose My photo and we'll use your photo in place of the trail. The photos here show the trail version.",
+    specs: ["Hexagon design", "3D trail or your photo on top", "Event, distance, elevation and time on the border", "Dispatch in 3–5 working days"] },
+
+  { id: "medal-holder", sku: "TAP-MED-WHT", name: "Classic White Medal Holder", cat: "medal-display", art: "hexholder",
+    price: 999,                          // PLACEHOLDER price
+    sports: ["running", "cycling", "trekking"],
+    images: ["assets/img/products/medal-holder-white-1.jpg"],
+    short: "A simple, all-white hexagon holder for your medal.",
+    desc: "Our plain medal holder: a clean white hexagon with nothing on top, so the medal does the talking.",
+    specs: ["Hexagon design", "Plain white", "3D printed", "Dispatch in 3–5 working days"] },
 
   { id: "terrain-frame", sku: "TAP-FRM-TER", name: "Terrain Award Frame", cat: "frames", art: "frame",
     price: 3499,                         // PLACEHOLDER price

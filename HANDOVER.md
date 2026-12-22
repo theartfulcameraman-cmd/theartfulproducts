@@ -17,8 +17,10 @@ Read this first when continuing on another computer or in a new Claude session. 
    (FTP account directory = `/ theartfulproducts.com`; secrets FTP_SERVER / FTP_USERNAME / FTP_PASSWORD are in GitHub.)
 
 ## What's built
-- **Storefront**: Hyper-style layout, brand logo and colours, video banner (The Great Himalayan), 4 products:
-  3D Trail Fridge Magnet, 3D Trail Keychain, Ridge Medal Holder, Terrain Award Frame (real photos + video).
+- **Storefront**: Hyper-style layout, brand logo and colours, video banner (The Great Himalayan), 6 products:
+  3D Trail Fridge Magnet, 3D Trail Paperweight (same piece, no magnets), 3D Trail Medal Holder (trail or photo on top),
+  Classic White Medal Holder, 3D Trail Keychain, Terrain Award Frame (real photos + video).
+  Magnet / paperweight / medal holder photos are temporary: `tools/media_products.py`.
   Pages: home, shop, product pages, cart, wishlist, For Organisers (featured event + bulk form), FAQ, contact,
   About, Shipping / Refunds / Privacy / Terms, 404, **My account**.
 - **Payments**: Razorpay (TEST key `rzp_test_U20L0ZHQXXOCAc` in data.js), priced on the server, signature check +

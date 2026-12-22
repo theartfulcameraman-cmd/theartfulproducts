@@ -19,7 +19,7 @@ if ($sample) {
   $lines = []; $sub = 0;
   foreach (array_slice(array_values(array_filter(catalog()['products'], fn($p) => !empty($p['price']))), 0, 2) as $i => $p) {
     $colour = $p['colours'][0]['name'] ?? '';
-    $lines[] = ['id' => $p['id'], 'sku' => product_sku($p, $colour), 'name' => $p['name'], 'qty' => $i + 1, 'colour' => $colour, 'opt' => '',
+    $lines[] = ['id' => $p['id'], 'sku' => product_sku($p, $colour), 'name' => $p['name'], 'qty' => $i + 1, 'colour' => $colour, 'opt' => $p['options']['values'][0] ?? '',
                 'note' => !empty($p['personal']) ? 'Pune Half Marathon 2026 · 21.1 km · 1:52:30' : '', 'personal' => !empty($p['personal']),
                 'unit' => (int)$p['price'], 'total' => (int)$p['price'] * ($i + 1)];
     $sub += (int)$p['price'] * ($i + 1);

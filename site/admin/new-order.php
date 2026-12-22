@@ -20,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
       $id = (string)($row['id'] ?? '');
       if ($id === '') continue;
       $qty = max(1, min(9999, (int)($row['qty'] ?? 1)));
-      $colour = clip($row['colour'] ?? '', 40);
+      $colour = clip($row['colour'] ?? '', 40); $optIdx = 0; $opt = '';
       if (str_starts_with($id, 'c:')) {                       // custom product
         $cp = custom_product((int)substr($id, 2));
         if (!$cp) throw new InvalidArgumentException('That custom product no longer exists');
@@ -31,13 +31,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if (trim((string)($row['price'] ?? '')) === '') throw new InvalidArgumentException('Please enter a price for “' . $name . '” (0 if it is free)');
         $personal = !empty($row['personal']); $default = 0; $sku = 'TAP-MISC';
       } elseif (isset($byId[$id])) {                           // website product
-        $p = $byId[$id]; $name = $p['name']; $personal = !empty($p['personal']); $default = unit_price($p, $qty, 0);
+        $p = $byId[$id]; $name = $p['name']; $personal = !empty($p['personal']); 
+        $vals = $p['options']['values'] ?? [];                  // shape, trail / photo…
+        if ($vals) { $optIdx = max(0, min(count($vals) - 1, (int)($row['opt'] ?? 0))); $opt = $vals[$optIdx]; }
+        $default = unit_price($p, $qty, $optIdx);
         $names = array_column($p['colours'] ?? [], 'name');
         if ($names && !in_array($colour, $names, true)) $colour = $names[0];
         $sku = product_sku($p, $colour);
       } else throw new InvalidArgumentException('Unknown product');
       $unit = trim((string)($row['price'] ?? '')) === '' ? $default : max(0, (int)$row['price']);
-      $lines[] = ['id' => $id === 'oneoff' ? 'oneoff' : $id, 'sku' => $sku, 'name' => $name, 'qty' => $qty, 'optIdx' => 0, 'opt' => '',
+      $lines[] = ['id' => $id === 'oneoff' ? 'oneoff' : $id, 'sku' => $sku, 'name' => $name, 'qty' => $qty, 'optIdx' => $optIdx, 'opt' => $opt,
         'colour' => $colour, 'note' => mb_substr(trim((string)($row['note'] ?? '')), 0, 300), 'personal' => $personal, 'unit' => $unit, 'total' => $unit * $qty];
     }
     if (!$lines) throw new InvalidArgumentException('Please add at least one item');
@@ -94,7 +97,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 /* one product <select>, reused for every row */
 $options = '<option value="">— choose —</option><optgroup label="Website products">';
-foreach ($site as $p) $options .= '<option value="' . e($p['id']) . '" data-price="' . (int)$p['price'] . '" data-colours="' . e(json_encode(array_column($p['colours'] ?? [], 'name'))) . '">' . e(product_sku($p) . ' · ' . $p['name']) . '</option>';
+foreach ($site as $p) $options .= '<option value="' . e($p['id']) . '" data-price="' . (int)$p['price'] . '" data-colours="' . e(json_encode(array_column($p['colours'] ?? [], 'name'))) . '"'
+  . (empty($p['options']) ? '' : ' data-opts="' . e(json_encode($p['options'])) . '"') . '>' . e(product_sku($p) . ' · ' . $p['name']) . '</option>';
 $options .= '</optgroup>';
 if ($custom) {
   $options .= '<optgroup label="Custom products (not on website)">';
@@ -118,6 +122,7 @@ page_start('New order', 'new-order.php');
     <?php for ($i = 0; $i < 3; $i++): ?>
       <div class="itemrow2" data-i="<?= $i ?>">
         <div class="pick"><select name="item[<?= $i ?>][id]" class="prod"><?= $options ?></select>
+          <select name="item[<?= $i ?>][opt]" class="opt" aria-label="Option" hidden></select>
           <input name="item[<?= $i ?>][name]" class="oneoff" placeholder="What is it? e.g. Printed nameplate, gift hamper" hidden>
           <label class="chk oneoff" hidden><input type="checkbox" name="item[<?= $i ?>][personal]" value="1"> needs route file</label></div>
         <input name="item[<?= $i ?>][qty]" type="number" min="1" value="1" aria-label="Quantity">
@@ -199,7 +204,14 @@ document.querySelectorAll('select[name="payment_status"]').forEach(sel => {
       price.value = o && o.dataset.price ? o.dataset.price : '';
       const cols = o && o.dataset.colours ? JSON.parse(o.dataset.colours) : [];
       colour.innerHTML = cols.length ? cols.map(c => '<option>' + c.replace(/</g, '&lt;') + '</option>').join('') : '<option value="">—</option>';
+      const op = o && o.dataset.opts ? JSON.parse(o.dataset.opts) : null, os = row.querySelector('.opt');   // shape, trail / photo…
+      os.hidden = !op;
+      os.innerHTML = op ? op.values.map((v, i) => '<option value="' + i + '">' + (op.label + ': ' + v).replace(/</g, '&lt;') + '</option>').join('') : '';
       total();
+    });
+    row.querySelector('.opt').addEventListener('change', e => {
+      const o = sel.selectedOptions[0], op = JSON.parse(o.dataset.opts);
+      if (op.extra) { price.value = +o.dataset.price + (op.extra[+e.target.value] || 0); total(); }
     });
   };
   const total = () => {
@@ -215,6 +227,7 @@ document.querySelectorAll('select[name="payment_status"]').forEach(sel => {
     row.querySelectorAll('[name]').forEach(el => { el.name = el.name.replace(/item\[\d+\]/, 'item[' + i + ']'); if (el.type === 'checkbox') el.checked = false; else if (el.tagName !== 'SELECT') el.value = el.name.endsWith('[qty]') ? 1 : ''; });
     row.querySelector('.prod').value = ''; row.querySelector('.colour').innerHTML = '<option value="">—</option>';
     row.querySelectorAll('.oneoff').forEach(el => el.hidden = true);
+    row.querySelector('.opt').hidden = true; row.querySelector('.opt').innerHTML = '';
     rows.appendChild(row); wire(row);
   });
 })();
