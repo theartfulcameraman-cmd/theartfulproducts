@@ -139,6 +139,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .hnav-in { display: flex; gap: 4px; }
 .ni > a { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; font-weight: 600; font-size: .9rem; }
 .ni:first-child > a { padding-left: 0; }
+.ni > a { white-space: nowrap; }
+@media (max-width: 1240px) { .ni > a { padding: 0 9px; font-size: .84rem; } }
 .ni > a:hover, .ni > a[aria-current] { color: var(--brand); }
 .mega { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-top: 1px solid var(--line); box-shadow: var(--shadow); opacity: 0; visibility: hidden; transform: translateY(6px); transition: .18s; }
 .ni.has:hover .mega, .ni.has:focus-within .mega { opacity: 1; visibility: visible; transform: none; }
